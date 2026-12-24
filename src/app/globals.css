@@ -223,3 +223,220 @@ button:disabled {
     animation: none;
   }
 }
+
+/* ---------- 만드는 사람 화면의 배치 ---------- */
+.paper-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 12px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.paper-body.wide {
+  max-width: 1500px;
+}
+.spacer {
+  flex-grow: 1;
+}
+
+/* 첫 화면. 폰과 아이패드는 세로로 쌓고, 컴퓨터는 왼쪽에 글과 단추, 오른쪽에 그림을 둔다. */
+.home-main,
+.home-text {
+  display: contents;
+}
+.home-titles {
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.home-title {
+  font-size: 38px;
+  line-height: 48px;
+}
+.home-lead {
+  font-size: 16px;
+  line-height: 26px;
+}
+.home-art {
+  order: 2;
+  flex: 1 0 350px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.home-actions {
+  order: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.home-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.home-note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: center;
+}
+.art-tablet,
+.art-desktop {
+  display: none !important;
+}
+.home-brand {
+  font-size: 14px;
+}
+
+/* 엽서 쓰기. 넓은 화면에서는 오른쪽에 받는 사람이 볼 모습을 같이 보여 준다. */
+.editor-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.editor-form {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.editor-preview {
+  display: none;
+}
+.pair {
+  display: contents;
+}
+
+@media (min-width: 700px) {
+  .paper-body.wide {
+    padding: 12px 40px 32px;
+  }
+  .paper-body.home {
+    padding: 16px 48px 40px;
+    gap: 28px;
+  }
+  .home-titles {
+    gap: 14px;
+  }
+  .home-title {
+    font-size: 60px;
+    line-height: 72px;
+  }
+  .home-lead {
+    font-size: 19px;
+    line-height: 30px;
+  }
+  .home-art {
+    flex-basis: 660px;
+  }
+  .home-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .home-note {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 22px;
+  }
+  .home-brand {
+    font-size: 16px;
+  }
+  .art-phone {
+    display: none !important;
+  }
+  .art-tablet {
+    display: grid !important;
+  }
+  .editor-main {
+    flex-direction: row;
+    gap: 28px;
+  }
+  .editor-form {
+    flex: none;
+    width: 330px;
+  }
+  .editor-preview {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .paper-body.wide {
+    padding: 12px 45px 24px;
+  }
+  .paper-body.home {
+    padding: 12px 64px 40px;
+    gap: 16px;
+  }
+  .home-main {
+    flex: 1 1 auto;
+    min-height: 640px;
+    display: flex;
+    gap: 56px;
+  }
+  .home-text {
+    width: 470px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 36px;
+  }
+  .home-title {
+    font-size: 54px;
+    line-height: 66px;
+  }
+  .home-lead {
+    font-size: 18px;
+    line-height: 28px;
+  }
+  .home-art {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .home-actions {
+    width: 360px;
+  }
+  .home-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .home-note {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 20px;
+  }
+  .art-tablet {
+    display: none !important;
+  }
+  .art-desktop {
+    display: grid !important;
+  }
+  .editor-main {
+    gap: 48px;
+  }
+  .editor-form {
+    width: 500px;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 10px;
+  }
+}
