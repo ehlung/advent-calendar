@@ -34,12 +34,14 @@ type StampProps = {
   today?: boolean;
   /** 누를 수 있는 칸이면 준다 */
   onClick?: () => void;
+  /** 손이나 마우스가 칸에 닿았을 때. 열기 전에 사진을 미리 받는 데 쓴다 */
+  onWarm?: () => void;
   label?: string;
   /** 편집 캘린더의 빈 칸: 회색으로 바꾸고 "쓰기"를 얹는다 */
   empty?: boolean;
 };
 
-export function XmasStamp({ tile: t, index, day, mon, today, onClick, label, empty }: StampProps) {
+export function XmasStamp({ tile: t, index, day, mon, today, onClick, onWarm, label, empty }: StampProps) {
   const { icon, panel, ink, caption } = SKINS[index % SKINS.length];
   const pw = t.wpx - 18;
   const ph = t.hpx - 18;
@@ -93,7 +95,7 @@ export function XmasStamp({ tile: t, index, day, mon, today, onClick, label, emp
     <div style={{ ...area(t), position: 'relative', ...(today ? { zIndex: 1, transform: 'rotate(-3deg)' } : null) }}>
       <div style={{ height: '100%', filter: `${empty ? GRAY + ' ' : ''}drop-shadow(0 2px 2px rgba(60,0,0,.4))`, opacity: empty ? 0.88 : undefined }}>
         {onClick ? (
-          <button type="button" className="stamp" onClick={onClick} aria-label={label} style={face}>
+          <button type="button" className="stamp" onClick={onClick} onPointerEnter={onWarm} onPointerDown={onWarm} onFocus={onWarm} aria-label={label} style={face}>
             {inner}
           </button>
         ) : (

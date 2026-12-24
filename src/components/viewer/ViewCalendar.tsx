@@ -2,7 +2,7 @@
 
 // 받는 사람이 보는 캘린더. 열린 칸을 누르면 엽서가 뜬다(주소에 ?d=N, 마지막 선물은 ?gift=1).
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { CalendarHead, GiftBand, Grid, MakeLink, Progress, frameOf, giftHeight, headHeight } from '@/components/calendar/chrome';
 import { usePreview } from '@/components/player/usePreview';
 import { GiftStage } from '@/components/postcard/Gift';
@@ -11,6 +11,7 @@ import { StageFrame } from '@/components/viewer/StageFrame';
 import { cardMeta, era } from '@/lib/cardMeta';
 import { diffDays, formatDotted, formatMonthDay, parts } from '@/lib/dates';
 import { deviceOf, padOf } from '@/lib/layout';
+import { preloadImages } from '@/lib/preload';
 import { useWindowSize, type WindowSize } from '@/lib/useWindowSize';
 import { XmasPlaceholder, XmasStamp } from '@/themes/christmas/Stamp';
 import { SheepPlaceholder, SheepTile } from '@/themes/sheep-2027/Tile';
@@ -67,6 +68,11 @@ export function ViewCalendar({ data }: { data: Data }) {
 
   const total = days.length;
   const opened = days.filter(isOpen);
+  // 가장 최근에 열린 칸은 바로 눌러 볼 가능성이 높아서 첫 사진을 미리 받아 둔다
+  const latest = opened[opened.length - 1]?.card.photos[0]?.url;
+  useEffect(() => {
+    if (latest) preloadImages([latest]);
+  }, [latest]);
   const device = win ? deviceOf(win.w) : 'phone';
   const desk = device === 'desktop';
   const pad = padOf(device);
@@ -116,11 +122,12 @@ export function ViewCalendar({ data }: { data: Data }) {
               if (isOpen(d)) {
                 const today = d.date === data.today;
                 const onClick = () => open(`d=${d.index}`);
+                const onWarm = () => preloadImages(d.card.photos.map((p) => p.url));
                 const label = `${when} 엽서 열기${today ? ' (오늘)' : ''}`;
                 return theme === 'christmas' ? (
-                  <XmasStamp key={d.index} tile={tile} index={i} day={day} mon={MONTHS[month - 1]} today={today} onClick={onClick} label={label} />
+                  <XmasStamp key={d.index} tile={tile} index={i} day={day} mon={MONTHS[month - 1]} today={today} onClick={onClick} onWarm={onWarm} label={label} />
                 ) : (
-                  <SheepTile key={d.index} tile={tile} order={i + 1} text={dot} today={today} onClick={onClick} label={label} />
+                  <SheepTile key={d.index} tile={tile} order={i + 1} text={dot} today={today} onClick={onClick} onWarm={onWarm} label={label} />
                 );
               }
               if (d.state === 'locked') {

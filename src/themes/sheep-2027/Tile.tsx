@@ -41,11 +41,13 @@ type TileProps = {
   text: string;
   today?: boolean;
   onClick?: () => void;
+  /** 손이나 마우스가 칸에 닿았을 때. 열기 전에 사진을 미리 받는 데 쓴다 */
+  onWarm?: () => void;
   label?: string;
   empty?: boolean;
 };
 
-export function SheepTile({ tile: t, order, text, today, onClick, label, empty }: TileProps) {
+export function SheepTile({ tile: t, order, text, today, onClick, onWarm, label, empty }: TileProps) {
   const row = t.wpx / t.hpx >= 1.4;
   const inv = order % 2 === 0;
   const paper = inv ? RED : IV;
@@ -73,7 +75,7 @@ export function SheepTile({ tile: t, order, text, today, onClick, label, empty }
   return (
     <div style={{ ...area(t), position: 'relative' }}>
       {onClick ? (
-        <button type="button" onClick={onClick} aria-label={label} style={face}>
+        <button type="button" onClick={onClick} onPointerEnter={onWarm} onPointerDown={onWarm} onFocus={onWarm} aria-label={label} style={face}>
           {inner}
         </button>
       ) : (
