@@ -15,7 +15,7 @@ import {
   saveCard,
   saveGift,
 } from './mails';
-import { deleteObjects, publicUrl, statObject } from './storage';
+import { deleteObjects, publicUrl, smallKeyOf, statObject } from './storage';
 
 const ready = Boolean(process.env.DATABASE_URL && process.env.S3_ENDPOINT);
 const created: string[] = [];
@@ -36,13 +36,18 @@ const song = {
 };
 
 /** 올리기 주소를 받아 실제로 올린다 */
-async function upload(editId: string | null, bytes = 2000): Promise<{ key: string; width: number; height: number }> {
+async function upload(editId: string | null, bytes = 2000, small = 0): Promise<{ key: string; width: number; height: number }> {
   const uploads = await createPhotoUploads(editId, 1);
   if (!uploads.ok) throw new Error(uploads.error);
-  const { key, url, headers } = uploads.value[0];
+  const { key, url, smallUrl, headers } = uploads.value[0];
   const res = await fetch(url, { method: 'PUT', headers, body: new Uint8Array(bytes).fill(7) });
   if (!res.ok) throw new Error(`올리기 실패 ${res.status}`);
   uploaded.push(key);
+  if (small) {
+    const res2 = await fetch(smallUrl, { method: 'PUT', headers, body: new Uint8Array(small).fill(7) });
+    if (!res2.ok) throw new Error(`작은 사진 올리기 실패 ${res2.status}`);
+    uploaded.push(smallKeyOf(key));
+  }
   return { key, width: 800, height: 600 };
 }
 
@@ -159,6 +164,25 @@ describe.skipIf(!ready)('캘린더', () => {
     const big = await upload(editId, 5 * 1024 * 1024 + 1);
     expect((await saveCard(editId, 2, card([big]))).ok).toBe(false);
     expect(await statObject(big.key)).toBe(null);
+  });
+
+  it('작은 사진이 있으면 화면에 그것을 쓰고, 큰 사진과 같이 지운다', async () => {
+    const photo = await upload(editId, 2000, 900);
+    expect((await saveCard(editId, 9, card([photo]))).ok).toBe(true);
+    const edit = (await loadEdit(editId)) as Extract<EditData, { kind: 'calendar' }>;
+    const saved = edit.days[8].card!.photos[0];
+    expect(saved.url).toBe(publicUrl(smallKeyOf(photo.key)));
+    expect(saved.fullUrl).toBe(publicUrl(photo.key));
+
+    // 작은 사진 없이 올린 것은 큰 사진을 그대로 쓴다
+    const plain = await upload(editId);
+    expect((await saveCard(editId, 9, card([plain]))).ok).toBe(true);
+    const after = (await loadEdit(editId)) as Extract<EditData, { kind: 'calendar' }>;
+    expect(after.days[8].card!.photos[0].url).toBe(publicUrl(plain.key));
+    expect(after.days[8].card!.photos[0].fullUrl).toBe(publicUrl(plain.key));
+    // 빠진 사진은 두 파일 모두 지워진다
+    expect(await statObject(photo.key)).toBe(null);
+    expect(await statObject(smallKeyOf(photo.key))).toBe(null);
   });
 
   it('올리기 주소는 정해진 형식으로만 쓸 수 있다', async () => {

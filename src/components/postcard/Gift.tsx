@@ -10,7 +10,8 @@ import { FONT } from '@/themes/tokens';
 import type { Theme } from '@/types/mail';
 import { Photos } from './Postcard';
 
-export type GiftView = { letter: string; photos: { url: string }[] };
+/** fullUrl은 크게 볼 때 쓰는 큰 사진이다. 아직 저장하지 않은 사진에는 없다 */
+export type GiftView = { letter: string; photos: { url: string; fullUrl?: string }[] };
 
 const URL_RE = /(https?:\/\/[^\s<>"']+)/g;
 
@@ -90,7 +91,7 @@ function Body({ theme, gift, short, base, look }: { theme: Theme; gift: GiftView
           </p>
         </div>
       )}
-      {zoom && <Lightbox photos={gift.photos} onClose={() => setZoom(false)} />}
+      {zoom && <Lightbox photos={gift.photos.map((p) => ({ url: p.fullUrl ?? p.url }))} onClose={() => setZoom(false)} />}
     </>
   );
 }

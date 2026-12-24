@@ -20,7 +20,7 @@ import { dateOfDay, dayCount, todayIn } from './dates';
 import { db } from './db';
 import { hashEditId, isEditId, isViewId, newEditId, newStorageKey, newViewId } from './ids';
 import { dayState, giftState, validateCalendar, validateCard, validateGift } from './rules';
-import { PHOTO_CONTENT_TYPE, createUploadUrl, deleteObjects, listObjects, publicUrl, statObject } from './storage';
+import { PHOTO_CONTENT_TYPE, createUploadUrl, deleteObjects, listObjects, publicUrl, smallKeyOf, statObject } from './storage';
 import { LIMITS } from './text';
 
 /** 일회성 엽서는 시간대가 없어서, 보관 기한을 날짜로 적을 때 이 시간대를 쓴다 */
@@ -51,7 +51,7 @@ type CardRow = {
   song_artist: string | null;
   song_preview_url: string | null;
   song_store_url: string | null;
-  photos: { key: string; width: number; height: number }[];
+  photos: { key: string; width: number; height: number; small: boolean }[];
 };
 
 const fail = (error: string): { ok: false; error: string } => ({ ok: false, error });
@@ -85,7 +85,7 @@ async function loadCards(mailId: string): Promise<CardRow[]> {
     select c.kind, c.day_index::int, c.title, c.letter, c.card_date::text,
            c.song_track_id::text, c.song_title, c.song_artist, c.song_preview_url, c.song_store_url,
            coalesce(
-             (select json_agg(json_build_object('key', p.storage_key, 'width', p.width, 'height', p.height)
+             (select json_agg(json_build_object('key', p.storage_key, 'width', p.width, 'height', p.height, 'small', p.small_bytes is not null)
                               order by p.position)
               from photos p where p.card_id = c.id),
              '[]'::json
@@ -97,7 +97,7 @@ async function loadCards(mailId: string): Promise<CardRow[]> {
 }
 
 function toPhotos(row: CardRow): Photo[] {
-  return row.photos.map((p) => ({ key: p.key, url: publicUrl(p.key), width: p.width, height: p.height }));
+  return row.photos.map((p) => ({ key: p.key, url: publicUrl(p.small ? smallKeyOf(p.key) : p.key), fullUrl: publicUrl(p.key), width: p.width, height: p.height }));
 }
 
 function toCard(row: CardRow): CardContent {
@@ -192,57 +192,73 @@ export async function loadView(viewId: string, now: Date = new Date()): Promise<
 // 사진
 // ---------------------------------------------------------------------------
 
-/** 수정용 링크가 있어야 올리기 주소를 받을 수 있다 */
+/**
+ * 수정용 링크가 있어야 올리기 주소를 받을 수 있다.
+ * 사진 한 장에 주소 두 개를 준다. url은 큰 사진(긴 변 2048px), smallUrl은 화면용 작은 사진(긴 변 1280px)을 올리는 곳이다.
+ */
 export async function createPhotoUploads(
   editId: string | null,
   count: number,
-): Promise<Result<{ key: string; url: string; headers: Record<string, string> }[]>> {
+): Promise<Result<{ key: string; url: string; smallUrl: string; headers: Record<string, string> }[]>> {
   // 일회성 엽서는 처음 쓸 때 아직 수정용 링크가 없다. 그때만 editId 없이 받는다
   if (editId !== null && !(await findMailByEditId(editId))) return fail(NOT_FOUND);
   if (!Number.isInteger(count) || count < 1 || count > LIMITS.photos) return fail('사진은 3장까지 넣을 수 있어요.');
   const uploads = await Promise.all(
     Array.from({ length: count }, async () => {
       const key = newStorageKey();
-      return { key, ...(await createUploadUrl(key)) };
+      const [full, small] = await Promise.all([createUploadUrl(key), createUploadUrl(smallKeyOf(key))]);
+      return { key, url: full.url, smallUrl: small.url, headers: full.headers };
     }),
   );
   return { ok: true, value: uploads };
 }
 
-type CheckedPhoto = PhotoInput & { bytes: number };
+/** 저장소에 있는 파일의 용량. small은 화면용 작은 사진이고, 없으면 null이다 */
+type Sizes = { bytes: number; small: number | null };
+type CheckedPhoto = PhotoInput & Sizes;
+
+const acceptable = (stat: { bytes: number; contentType: string | null }) => stat.bytes >= 1 && stat.bytes <= LIMITS.photoBytes && stat.contentType === PHOTO_CONTENT_TYPE;
+
+/** 사진 파일은 큰 것과 작은 것을 같이 지운다. 없는 파일은 그냥 넘어간다 */
+const deletePhotoFiles = (keys: string[]) => deleteObjects(keys.flatMap((key) => [key, smallKeyOf(key)]));
 
 /**
  * 새로 올라온 사진을 저장소에서 확인한다. 이미 이 엽서에 있던 사진은 그대로 쓴다.
  * 올리기 주소를 만들 때 크기를 막을 방법이 없어서 여기서 잰다.
+ * 작은 사진은 없어도 저장한다. 원본이 이미 작으면 브라우저가 올리지 않는다.
  */
 async function checkPhotos(
   photos: PhotoInput[],
-  existing: Map<string, number>,
+  existing: Map<string, Sizes>,
 ): Promise<Result<CheckedPhoto[]>> {
   const checked: CheckedPhoto[] = [];
   for (const photo of photos) {
     const known = existing.get(photo.key);
     if (known !== undefined) {
-      checked.push({ ...photo, bytes: known });
+      checked.push({ ...photo, ...known });
       continue;
     }
-    const stat = await statObject(photo.key);
+    const smallKey = smallKeyOf(photo.key);
+    const [stat, small] = await Promise.all([statObject(photo.key), statObject(smallKey)]);
     if (!stat) return fail('사진이 올라가지 않았어요. 다시 넣어 주세요.');
-    if (stat.bytes < 1 || stat.bytes > LIMITS.photoBytes || stat.contentType !== PHOTO_CONTENT_TYPE) {
-      await deleteObjects([photo.key]);
+    if (!acceptable(stat)) {
+      await deletePhotoFiles([photo.key]);
       return fail('사진을 저장할 수 없어요. 다른 사진으로 넣어 주세요.');
     }
-    checked.push({ ...photo, bytes: stat.bytes });
+    // 작은 사진이 이상하면 그것만 버리고 큰 사진으로 보여 준다
+    const smallOk = small !== null && acceptable(small);
+    if (small && !smallOk) await deleteObjects([smallKey]);
+    checked.push({ ...photo, bytes: stat.bytes, small: smallOk ? small.bytes : null });
   }
   return { ok: true, value: checked };
 }
 
-async function existingPhotos(mailId: string, dayIndex: number): Promise<Map<string, number>> {
+async function existingPhotos(mailId: string, dayIndex: number): Promise<Map<string, Sizes>> {
   const rows = await db()`
-    select p.storage_key, p.bytes
+    select p.storage_key, p.bytes, p.small_bytes
     from photos p join cards c on c.id = p.card_id
     where c.mail_id = ${mailId}::bigint and c.day_index = ${dayIndex}`;
-  return new Map(rows.map((r) => [r.storage_key as string, Number(r.bytes)]));
+  return new Map(rows.map((r) => [r.storage_key as string, { bytes: Number(r.bytes), small: r.small_bytes === null ? null : Number(r.small_bytes) }]));
 }
 
 function photoColumns(photos: CheckedPhoto[]) {
@@ -252,6 +268,7 @@ function photoColumns(photos: CheckedPhoto[]) {
     widths: photos.map((p) => p.width),
     heights: photos.map((p) => p.height),
     bytes: photos.map((p) => p.bytes),
+    smalls: photos.map((p) => p.small),
   };
 }
 
@@ -316,11 +333,11 @@ export async function createSingle(
                ${card.song.trackId}, ${card.song.title}, ${card.song.artist}, ${card.song.previewUrl}, ${card.song.storeUrl}
         from mails where view_id = ${viewId}`,
       sql`
-        insert into photos (card_id, position, storage_key, width, height, bytes)
-        select c.id, t.position, t.key, t.width, t.height, t.bytes
+        insert into photos (card_id, position, storage_key, width, height, bytes, small_bytes)
+        select c.id, t.position, t.key, t.width, t.height, t.bytes, t.small
         from cards c join mails m on m.id = c.mail_id,
-             unnest(${cols.positions}::int[], ${cols.keys}::text[], ${cols.widths}::int[], ${cols.heights}::int[], ${cols.bytes}::int[])
-               as t(position, key, width, height, bytes)
+             unnest(${cols.positions}::int[], ${cols.keys}::text[], ${cols.widths}::int[], ${cols.heights}::int[], ${cols.bytes}::int[], ${cols.smalls}::int[])
+               as t(position, key, width, height, bytes, small)
         where m.view_id = ${viewId} and c.day_index = 1`,
     ]);
   } catch (error) {
@@ -373,7 +390,7 @@ export async function saveCard(editId: string, dayIndex: number, input: unknown)
   } catch (error) {
     return photoConflict(error);
   }
-  await deleteObjects(removedKeys(before, cols.keys));
+  await deletePhotoFiles(removedKeys(before, cols.keys));
   return { ok: true, value: null };
 }
 
@@ -397,7 +414,7 @@ export async function saveGift(editId: string, input: unknown): Promise<Result<n
       sql`delete from cards where mail_id = ${mail.id}::bigint and day_index = 0`,
       sql`update mails set updated_at = now() where id = ${mail.id}::bigint`,
     ]);
-    await deleteObjects([...before.keys()]);
+    await deletePhotoFiles([...before.keys()]);
     return { ok: true, value: null };
   }
 
@@ -416,7 +433,7 @@ export async function saveGift(editId: string, input: unknown): Promise<Result<n
   } catch (error) {
     return photoConflict(error);
   }
-  await deleteObjects(removedKeys(before, cols.keys));
+  await deletePhotoFiles(removedKeys(before, cols.keys));
   return { ok: true, value: null };
 }
 
@@ -428,16 +445,16 @@ function replacePhotos(mailId: string, dayIndex: number, cols: ReturnType<typeof
       delete from photos
       where card_id = (select id from cards where mail_id = ${mailId}::bigint and day_index = ${dayIndex})`,
     sql`
-      insert into photos (card_id, position, storage_key, width, height, bytes)
-      select c.id, t.position, t.key, t.width, t.height, t.bytes
+      insert into photos (card_id, position, storage_key, width, height, bytes, small_bytes)
+      select c.id, t.position, t.key, t.width, t.height, t.bytes, t.small
       from cards c,
-           unnest(${cols.positions}::int[], ${cols.keys}::text[], ${cols.widths}::int[], ${cols.heights}::int[], ${cols.bytes}::int[])
-             as t(position, key, width, height, bytes)
+           unnest(${cols.positions}::int[], ${cols.keys}::text[], ${cols.widths}::int[], ${cols.heights}::int[], ${cols.bytes}::int[], ${cols.smalls}::int[])
+             as t(position, key, width, height, bytes, small)
       where c.mail_id = ${mailId}::bigint and c.day_index = ${dayIndex}`,
   ];
 }
 
-function removedKeys(before: Map<string, number>, after: string[]): string[] {
+function removedKeys(before: Map<string, Sizes>, after: string[]): string[] {
   const kept = new Set(after);
   return [...before.keys()].filter((key) => !kept.has(key));
 }
@@ -458,7 +475,7 @@ async function removeMails(ids: string[]): Promise<number> {
     from photos p join cards c on c.id = p.card_id
     where c.mail_id = any(${ids}::bigint[])`;
   await sql`delete from mails where id = any(${ids}::bigint[])`;
-  await deleteObjects(rows.map((r) => r.storage_key as string));
+  await deletePhotoFiles(rows.map((r) => r.storage_key as string));
   return rows.length;
 }
 
@@ -487,7 +504,8 @@ export async function cleanup(now: Date = new Date()): Promise<{ mails: number; 
   const ids = expired.map((r) => r.id as string);
   const photos = await removeMails(ids);
 
-  const known = new Set((await sql`select storage_key from photos`).map((r) => r.storage_key as string));
+  // 작은 사진 파일도 주인이 있는 파일이다
+  const known = new Set((await sql`select storage_key from photos`).flatMap((r) => [r.storage_key as string, smallKeyOf(r.storage_key as string)]));
   const orphans = (await listObjects())
     .filter((o) => !known.has(o.key) && now.getTime() - o.lastModified.getTime() > ORPHAN_AGE_MS)
     .map((o) => o.key);

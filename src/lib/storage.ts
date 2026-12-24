@@ -41,6 +41,14 @@ function client(): S3Client {
   return cached;
 }
 
+/**
+ * 화면용 작은 사진의 파일 이름. 큰 사진 이름의 ".jpg"를 ".s.jpg"로 바꾼 것이다.
+ * 두 파일은 늘 같이 올리고 같이 지운다.
+ */
+export function smallKeyOf(key: string): string {
+  return key.replace(/\.jpg$/, '.s.jpg');
+}
+
 /** 누구나 열 수 있는 사진 주소 */
 export function publicUrl(key: string): string {
   return `${env('S3_ENDPOINT')}/${env('S3_BUCKET')}/${key}`;

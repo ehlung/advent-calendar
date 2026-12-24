@@ -16,7 +16,10 @@ export type Song = {
 
 export type Photo = {
   key: string;
+  /** 화면에 그릴 때 쓰는 주소. 작은 사진(긴 변 1280px)이 있으면 그것이고, 없으면 fullUrl과 같다 */
   url: string;
+  /** 큰 사진(긴 변 2048px)의 주소. 크게 볼 때 쓴다 */
+  fullUrl: string;
   width: number;
   height: number;
 };
