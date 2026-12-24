@@ -1,26 +1,225 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* 화면 공통. 색과 글꼴 이름은 src/themes/tokens.ts에 있고, 여기에는 CSS로만 쓸 수 있는 것(톱니, 움직임, 화면 너비별 배치)을 둔다. */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  min-height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: #fbf3e1;
+  color: #3a211c;
+  font-family: var(--font-dodum), sans-serif;
+  font-size: 15px;
+  line-height: 22px;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* 낱말 중간에서 줄이 바뀌지 않게 한다. 안내문과 경고문에 쓴다. */
+.keep {
+  word-break: keep-all;
+}
+
+/* ---------- 우표 톱니 ---------- */
+/* 구멍 네 개가 모서리에 걸친 타일을 round로 깐다. 칸 크기가 타일의 배수가 아니어도 네 변의 끝이 구멍 한가운데에서 끝난다. docs/03-디자인.md 참고. */
+.stamp{-webkit-mask:linear-gradient(#000 0 0) center/calc(100% - 10px) calc(100% - 10px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0h10v10H0zM-3.6 0a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM-3.6 10a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM6.4 0a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM6.4 10a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0z'/%3E%3C/svg%3E") 0 0/10px 10px round;mask:linear-gradient(#000 0 0) center/calc(100% - 10px) calc(100% - 10px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0h10v10H0zM-3.6 0a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM-3.6 10a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM6.4 0a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0zM6.4 10a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0z'/%3E%3C/svg%3E") 0 0/10px 10px round}
+.ministamp{-webkit-mask:linear-gradient(#000 0 0) center/calc(100% - 6px) calc(100% - 6px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0h6v6H0zM-2.15 0a2.15 2.15 0 1 0 4.3 0a2.15 2.15 0 1 0 -4.3 0zM-2.15 6a2.15 2.15 0 1 0 4.3 0a2.15 2.15 0 1 0 -4.3 0zM3.85 0a2.15 2.15 0 1 0 4.3 0a2.15 2.15 0 1 0 -4.3 0zM3.85 6a2.15 2.15 0 1 0 4.3 0a2.15 2.15 0 1 0 -4.3 0z'/%3E%3C/svg%3E") 0 0/6px 6px round;mask:linear-gradient(#000 0 0) center/calc(100% - 6px) calc(100% - 6px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0h6v6H0zM-2.15 0a2.15 2.15 0 1 0 4.3 0a2.15 2.15 0 1 0 -4.3 0zM-2.15 6a2.15 2.15 0 1 0 4.3 0a2.15 2.15 0 1 0 -4.3 0zM3.85 0a2.15 2.15 0 1 0 4.3 0a2.15 2.15 0 1 0 -4.3 0zM3.85 6a2.15 2.15 0 1 0 4.3 0a2.15 2.15 0 1 0 -4.3 0z'/%3E%3C/svg%3E") 0 0/6px 6px round}
+
+/* 연하장: 네 모서리를 반원으로 파낸다 */
+.notch {
+  -webkit-mask: radial-gradient(circle 14px at 0 0, #0000 98%, #000) 0 0/51% 51% no-repeat, radial-gradient(circle 14px at 100% 0, #0000 98%, #000) 100% 0/51% 51% no-repeat, radial-gradient(circle 14px at 0 100%, #0000 98%, #000) 0 100%/51% 51% no-repeat, radial-gradient(circle 14px at 100% 100%, #0000 98%, #000) 100% 100%/51% 51% no-repeat;
+  mask: radial-gradient(circle 14px at 0 0, #0000 98%, #000) 0 0/51% 51% no-repeat, radial-gradient(circle 14px at 100% 0, #0000 98%, #000) 100% 0/51% 51% no-repeat, radial-gradient(circle 14px at 0 100%, #0000 98%, #000) 0 100%/51% 51% no-repeat, radial-gradient(circle 14px at 100% 100%, #0000 98%, #000) 100% 100%/51% 51% no-repeat;
+}
+
+/* 크리스마스 티켓: 종이 네 모서리를 13px 반원으로 파낸다 */
+.tkp {
+  -webkit-mask: radial-gradient(circle 13px at 0 0, #0000 98%, #000) 0 0/51% 51% no-repeat, radial-gradient(circle 13px at 100% 0, #0000 98%, #000) 100% 0/51% 51% no-repeat, radial-gradient(circle 13px at 0 100%, #0000 98%, #000) 0 100%/51% 51% no-repeat, radial-gradient(circle 13px at 100% 100%, #0000 98%, #000) 100% 100%/51% 51% no-repeat;
+  mask: radial-gradient(circle 13px at 0 0, #0000 98%, #000) 0 0/51% 51% no-repeat, radial-gradient(circle 13px at 100% 0, #0000 98%, #000) 100% 0/51% 51% no-repeat, radial-gradient(circle 13px at 0 100%, #0000 98%, #000) 0 100%/51% 51% no-repeat, radial-gradient(circle 13px at 100% 100%, #0000 98%, #000) 100% 100%/51% 51% no-repeat;
+}
+
+/* ---------- 엽서 안의 스크롤 ---------- */
+.scroll-christmas,
+.scroll-sheep-2027 {
+  scrollbar-width: thin;
+}
+.scroll-christmas {
+  scrollbar-color: #c8372d #ebddbf;
+}
+.scroll-sheep-2027 {
+  scrollbar-color: #b5201f #e3d8c6;
+}
+.scroll-christmas::-webkit-scrollbar,
+.scroll-sheep-2027::-webkit-scrollbar {
+  width: 6px;
+}
+.scroll-christmas::-webkit-scrollbar-track {
+  background: #ebddbf;
+}
+.scroll-christmas::-webkit-scrollbar-thumb {
+  background: #c8372d;
+}
+.scroll-sheep-2027::-webkit-scrollbar-track {
+  background: #e3d8c6;
+}
+.scroll-sheep-2027::-webkit-scrollbar-thumb {
+  background: #b5201f;
+}
+
+/* ---------- LP판 ---------- */
+.disc {
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes spin {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin {
+  animation: spin 5s linear infinite;
+}
+
+/* ---------- 사진 넘기기 ---------- */
+.track {
+  transition: transform 0.35s ease;
+}
+.pd {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(251, 243, 225, 0.6);
+  box-shadow: 0 0 2px rgba(58, 33, 28, 0.5);
+  transition: width 0.2s ease;
+}
+.pd.on {
+  width: 16px;
+  background: #fbf3e1;
+}
+
+/* ---------- 봉투 열기 ---------- */
+/* 단계는 s-closed, s-open, s-card 세 가지다. 덮개가 넘어가고 엽서가 올라온 뒤 엽서 화면으로 바뀐다. */
+.scene {
+  transition: opacity 0.45s ease, transform 0.5s ease, visibility 0s;
+}
+.scene.s-card {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(40px);
+  transition: opacity 0.45s ease, transform 0.5s ease, visibility 0s 0.5s;
+}
+.cardlayer {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(60px);
+  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 0.6s;
+}
+.cardlayer.s-card {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
+}
+.flap {
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transform: perspective(900px) rotateX(0deg);
+  z-index: 5;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s 0.27s;
+}
+.face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.face.back {
+  transform: rotateY(180deg);
+}
+.s-open .flap,
+.s-card .flap {
+  transform: perspective(900px) rotateX(180deg);
+  z-index: 1;
+}
+.mini {
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s;
+}
+.s-open .mini,
+.s-card .mini {
+  transform: translateY(calc(var(--rise) * -1));
+}
+
+/* ---------- 창 ---------- */
+/* 폰에서는 아래에서 올라오는 시트, 넓은 화면에서는 가운데 창이다. */
+.dialog {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  max-height: calc(100dvh - 60px);
+  padding: 8px 20px 24px;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -4px 20px rgba(30, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  word-break: keep-all;
+}
+.dialog-grip {
+  align-self: center;
+  width: 40px;
+  height: 4px;
+  flex-shrink: 0;
+  border-radius: 2px;
+}
+@media (min-width: 700px) {
+  .dialog {
+    left: 50%;
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    width: var(--dialog-w, 440px);
+    max-height: min(640px, calc(100dvh - 80px));
+    transform: translate(-50%, -50%);
+    padding: 12px 24px 24px;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(30, 0, 0, 0.45);
+  }
+  .dialog-grip {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disc,
+  .track,
+  .pd,
+  .scene,
+  .cardlayer,
+  .flap,
+  .mini {
+    transition: none;
+  }
+  .spin {
+    animation: none;
+  }
 }
