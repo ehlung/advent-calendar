@@ -206,19 +206,25 @@ function Buttons({ theme, player, nav }: { theme: Theme; player: Player | null; 
   );
 }
 
-/** Apple Music 배지와 미리듣기 출처. 배지는 재생 단추 아래에 16px 높이로 작게 둔다 */
+/**
+ * Apple Music 배지와 미리듣기 출처. 배지는 재생 단추 아래에 16px 높이로 작게 둔다.
+ * 그림은 Apple 마케팅 도구가 주는 한국어 "Listen on Apple Music" 배지를 고치지 않고 쓴다 (public/badges).
+ */
 function Credit({ theme, card, column }: { theme: Theme; card: CardView; column?: boolean }) {
   const s = SKIN[theme];
-  const badge: CSSProperties = { flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: 16, padding: '0 7px', borderRadius: 3, background: '#1D1D1F', color: '#FFFFFF', fontFamily: FONT.dodum, fontSize: 8, lineHeight: 1, textDecoration: 'none', whiteSpace: 'nowrap' };
   const url = card.song?.storeUrl;
+  const badge = (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/badges/apple-music-ko.svg" alt={url ? '' : 'Apple Music'} width={56} height={16} style={{ display: 'block', height: 16, width: 'auto' }} />
+  );
   return (
     <div style={column ? { flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 5 } : { height: 18, marginTop: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
       {url ? (
-        <a href={url} target="_blank" rel="noopener noreferrer" aria-label="Apple Music에서 전체 곡 듣기" style={badge}>
-          Apple Music에서 듣기
+        <a href={url} target="_blank" rel="noopener noreferrer" aria-label="Apple Music에서 전체 곡 듣기" style={{ flexShrink: 0, display: 'block' }}>
+          {badge}
         </a>
       ) : (
-        <span style={badge}>Apple Music</span>
+        <span style={{ flexShrink: 0 }}>{badge}</span>
       )}
       <span style={{ fontSize: 10, lineHeight: '12px', color: s.sub, whiteSpace: 'nowrap' }}>미리듣기 제공: iTunes</span>
     </div>
