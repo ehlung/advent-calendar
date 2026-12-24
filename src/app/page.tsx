@@ -47,6 +47,12 @@ export default function HomePage() {
             <HomeArt />
           </div>
         </div>
+        {/* 맨 아래 여백 안에 작고 흐리게 둔다. 자리를 따로 차지하지 않아서 화면 높이에 영향이 없다 */}
+        <div className="home-legal">
+          <Link href="/licenses" style={{ color: U.sub }}>
+            오픈소스 고지
+          </Link>
+        </div>
       </>
     </PaperPage>
   );

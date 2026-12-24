@@ -18,6 +18,8 @@ const getView = cache((viewId: string) => loadView(viewId));
 // 메신저에 붙였을 때의 제목과 그림은 src/lib/share.ts가 정한다.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { viewId } = await params;
+  // 칸이 열렸는지는 지금 시각으로 정한다. 요청이 온 뒤에 읽어야 미리 만들어 둔 값이 남지 않는다.
+  await connection();
   const share = shareOf(await getView(viewId));
   return {
     title: `엽서가 도착했어요 · ${SITE_NAME}`,
