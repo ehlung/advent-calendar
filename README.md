@@ -1,0 +1,79 @@
+# Advent Calendar
+
+회원가입 없이 링크 하나로 보내는 온라인 엽서입니다. 하루에 한 칸씩 열리는 어드벤트 캘린더로도, 한 장짜리 엽서로도 만들 수 있습니다.
+
+지금은 프로젝트 뼈대와 폴더 구조만 있습니다. 화면과 저장 기능은 아직 없습니다.
+
+## 실행
+
+Node.js 20.9 이상이 필요합니다.
+
+```bash
+npm install
+npm run dev
+```
+
+브라우저에서 http://localhost:3000 을 엽니다.
+
+| 명령 | 하는 일 |
+|---|---|
+| `npm run dev` | 개발 서버 실행 |
+| `npm run build` | 배포용 빌드 |
+| `npm start` | 빌드한 결과 실행 |
+| `npm run lint` | 코드 검사 |
+
+## 환경 변수
+
+`.env.example`을 `.env.local`로 복사한 뒤 값을 채웁니다. `.env.local`은 git에 올라가지 않습니다.
+
+```bash
+cp .env.example .env.local
+```
+
+DB와 사진 저장소를 연결하는 코드가 아직 없어서, 지금은 값을 채우지 않아도 실행됩니다.
+
+## 구성
+
+| 역할 | 사용하는 것 |
+|---|---|
+| 화면과 서버 코드 | Next.js (App Router, TypeScript, Tailwind CSS) |
+| DB | Neon Postgres |
+| 사진 저장 | Neon Object Storage (S3 방식) |
+| 배포 | Vercel |
+
+이렇게 정한 이유는 [docs/decisions/2026-12-23-스택-선택.md](docs/decisions/2026-12-23-스택-선택.md)에 있습니다.
+
+## 폴더
+
+```
+├── docs/                    기획, 화면, 디자인, 결정 기록
+├── db/migrations/           DB 테이블 변경 이력
+├── public/themes/           테마별 일러스트와 질감 이미지
+└── src/
+    ├── app/
+    │   ├── create/          만들기
+    │   ├── c/[viewId]/      받는 사람 화면
+    │   ├── edit/[editId]/   수정 화면
+    │   └── api/             저장, 잠금 확인
+    ├── components/
+    │   ├── calendar/        우표 칸, 마지막 선물
+    │   ├── postcard/        엽서 앞뒷면
+    │   ├── player/          노래 카드
+    │   └── editor/          작성 화면
+    ├── themes/              테마별 색, 글꼴, 칸 모양
+    ├── lib/                 DB 연결, 저장소 연결, 날짜 계산, 링크 생성
+    └── types/
+```
+
+테마는 `src/themes/`와 `public/themes/` 아래에 폴더 하나씩으로 나눕니다. 테마를 추가할 때는 두 곳에 폴더를 하나씩 더 만듭니다.
+
+DB와 저장소에 접근하는 코드는 `src/lib/`에만 둡니다. 서비스를 다른 곳으로 옮길 때 이 폴더만 고치기 위해서입니다.
+
+## 문서
+
+- [docs/01-기획.md](docs/01-기획.md): 무엇을 만드는지
+- [docs/02-화면흐름.md](docs/02-화면흐름.md): 만드는 사람과 받는 사람이 거치는 화면
+- [docs/03-디자인.md](docs/03-디자인.md): 테마별 디자인 방향
+- [docs/decisions/](docs/decisions/): 결정과 그 이유. 날짜순으로 쌓고 고치지 않습니다.
+
+`AGENTS.md`는 Next.js가 자동으로 만들고 관리하는 파일입니다. 코딩 에이전트가 설치된 버전의 문서를 읽도록 안내합니다.
