@@ -24,8 +24,8 @@ describe('공유 미리보기', () => {
   });
 
   it('캘린더는 내용을 감추고 몇 장이 언제 열리는지만 알린다', () => {
-    expect(shareOf(calendar('christmas', '2026-12-01', '2026-12-25', 25))).toEqual({ title: '엽서 25장이 도착했어요', description: '12월 1일부터 12월 25일까지 하루에 한 장씩 열려요.', image: '/og/christmas-calendar.jpg' });
-    expect(shareOf(calendar('sheep-2027', '2026-12-26', '2027-01-01', 7)).title).toBe('연하장 7장이 도착했어요');
+    expect(shareOf(calendar('christmas', '2026-12-01', '2026-12-25', 25))).toEqual({ title: '엽서 25장이 도착했어요', description: '12월 1일부터 25일까지 하루에 한 장씩 열려요.', image: '/og/christmas-calendar.jpg' });
+    expect(shareOf(calendar('sheep-2027', '2026-12-26', '2027-01-01', 7))).toMatchObject({ title: '연하장 7장이 도착했어요', description: '12월 26일부터 1월 1일까지 하루에 한 장씩 열려요.' });
   });
 
   it('없는 링크는 사이트 기본 미리보기를 쓴다', () => {

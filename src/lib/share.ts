@@ -1,7 +1,7 @@
 // 링크를 메신저에 붙였을 때 보이는 제목, 설명, 그림을 정한다. 기준은 docs/03-디자인.md의 "공유 미리보기"에 있다.
 // 엽서 한 장은 엽서 제목을 보여 주고, 캘린더는 내용을 감춘 채 몇 장이 언제 열리는지만 알린다.
 import type { ViewData } from '@/types/mail';
-import { formatMonthDay } from './dates';
+import { formatMonthDay, parts } from './dates';
 
 export const SITE_NAME = '겨울우체국';
 export const SITE_LEAD = '한 해의 끝과 시작에 부치는 엽서';
@@ -13,6 +13,13 @@ export function siteUrl(): string {
   if (process.env.SITE_URL) return process.env.SITE_URL;
   if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
   return 'http://localhost:3000';
+}
+
+/** 끝나는 날. 시작과 같은 달이면 날짜만 적어 문장을 줄인다 */
+function endLabel(start: string, end: string): string {
+  const a = parts(start);
+  const b = parts(end);
+  return a.year === b.year && a.month === b.month ? `${b.day}일` : formatMonthDay(end);
 }
 
 export type Share = { title: string; description: string; image: string };
@@ -27,7 +34,7 @@ export function shareOf(data: ViewData | null): Share {
   }
   return {
     title: `${noun} ${data.days.length}장이 도착했어요`,
-    description: `${formatMonthDay(data.startDate)}부터 ${formatMonthDay(data.endDate)}까지 하루에 한 장씩 열려요.`,
+    description: `${formatMonthDay(data.startDate)}부터 ${endLabel(data.startDate, data.endDate)}까지 하루에 한 장씩 열려요.`,
     image: `/og/${data.theme}-calendar.jpg`,
   };
 }
