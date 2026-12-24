@@ -65,9 +65,9 @@ describe('validateCard', () => {
     expect(validateCard({ ...card, song: null }, false).ok).toBe(false);
   });
 
-  it('제목은 20자, 편지는 하루 칸 500자와 일회성 엽서 1000자까지다', () => {
-    expect(validateCard({ ...card, title: '가'.repeat(20) }, false).ok).toBe(true);
-    expect(validateCard({ ...card, title: '가'.repeat(21) }, false).ok).toBe(false);
+  it('제목은 12자, 편지는 하루 칸 500자와 일회성 엽서 1000자까지다', () => {
+    expect(validateCard({ ...card, title: '가'.repeat(12) }, false).ok).toBe(true);
+    expect(validateCard({ ...card, title: '가'.repeat(13) }, false).ok).toBe(false);
     expect(validateCard({ ...card, letter: '가'.repeat(500) }, false).ok).toBe(true);
     expect(validateCard({ ...card, letter: '가'.repeat(501) }, false).ok).toBe(false);
     const single = { ...card, cardDate: '2027-01-01' };
@@ -76,7 +76,7 @@ describe('validateCard', () => {
   });
 
   it('이모지는 1자로 세지만 바이트 상한은 넘지 못한다', () => {
-    expect(validateCard({ ...card, title: '👨‍👩‍👧‍👦'.repeat(20) }, false).ok).toBe(true);
+    expect(validateCard({ ...card, title: '👨‍👩‍👧‍👦'.repeat(12) }, false).ok).toBe(true);
     // 글자 하나에 꾸밈 조각을 계속 붙인 것
     expect(validateCard({ ...card, title: 'a' + '\u0301'.repeat(2000) }, false).ok).toBe(false);
   });

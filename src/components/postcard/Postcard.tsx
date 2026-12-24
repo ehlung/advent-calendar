@@ -3,9 +3,10 @@
 // 받는 사람이 보는 엽서. LP판 뒤에서 엽서가 올라와 있고, 재생하면 판이 돌면서 조금 더 올라온다.
 // CardStage는 폰과 아이패드용(세로), DeskStage는 컴퓨터용(음반 커버와 꺼낸 엽서)이다.
 // 엽서 쓰기 화면의 미리 보기도 이 컴포넌트를 쓴다.
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useState, type CSSProperties, type ReactNode } from 'react';
 import { clock, type Player } from '@/components/player/usePreview';
 import { NextIcon, PauseIcon, PlayIcon, PrevIcon } from '@/components/ui/icons';
+import { graphemes } from '@/lib/text';
 import { Bok } from '@/themes/sheep-2027/Tile';
 import { FONT } from '@/themes/tokens';
 import type { Theme } from '@/types/mail';
@@ -105,10 +106,14 @@ export function Photos({ photos, slot, ink, style, fit = 'cover' }: { photos: { 
   );
 }
 
-/** 크리스마스 엽서의 제목 옆 장식: 작은 우표와 소인 */
-function XmasDeco({ mon, day }: { mon: string; day: number }) {
+/**
+ * 크리스마스 엽서의 장식: 작은 우표와 소인. 폰과 아이패드에서는 사진의 오른쪽 아래에 겹쳐 놓고(onPhoto),
+ * 컴퓨터에서는 제목 옆에 둔다. 사진 위에서는 소인을 밝은 색으로 찍어 어떤 사진에서도 보이게 한다.
+ */
+function XmasDeco({ mon, day, onPhoto }: { mon: string; day: number; onPhoto?: boolean }) {
+  const ink = onPhoto ? '#FFFDF7' : '#3A211C';
   return (
-    <div aria-hidden="true" style={{ position: 'relative', flexShrink: 0, width: 96, height: 56 }}>
+    <div aria-hidden="true" style={onPhoto ? { position: 'absolute', right: 8, bottom: 10, width: 96, height: 56, pointerEvents: 'none' } : { position: 'relative', flexShrink: 0, width: 96, height: 56 }}>
       <div style={{ position: 'absolute', right: 4, top: -2, width: 48, height: 60, transform: 'rotate(6deg)', filter: 'drop-shadow(0 1px 1.5px rgba(58,33,28,.35))' }}>
         <div className="ministamp" style={{ height: '100%', padding: 6, background: '#FFFFFF' }}>
           <div style={{ height: '100%', background: '#2F6B4F', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -119,14 +124,15 @@ function XmasDeco({ mon, day }: { mon: string; day: number }) {
           </div>
         </div>
       </div>
-      <svg viewBox="0 0 96 56" width="96" height="56" fill="none" stroke="#3A211C" strokeWidth="1.2" style={{ position: 'absolute', left: 0, top: 0, opacity: 0.6 }}>
-        <circle cx="24" cy="28" r="21" />
+      <svg viewBox="0 0 96 56" width="96" height="56" fill="none" stroke={ink} strokeWidth={onPhoto ? 1.4 : 1.2} style={{ position: 'absolute', left: 0, top: 0, opacity: onPhoto ? 0.95 : 0.6, filter: onPhoto ? 'drop-shadow(0 0 1.5px rgba(30,10,8,.6))' : undefined }}>
+        {/* 밝은 사진 위에서도 흰 소인이 읽히게 바탕을 살짝 어둡게 깐다 */}
+        <circle cx="24" cy="28" r="21" fill={onPhoto ? 'rgba(40,22,18,.34)' : 'none'} />
         <circle cx="24" cy="28" r="15" />
         <path d="M46 17q5-4 10 0t10 0 10 0 10 0 10 0M47 24q5-4 10 0t10 0 10 0 10 0 9 0M47 32q5-4 10 0t10 0 10 0 10 0 9 0M46 39q5-4 10 0t10 0 10 0 10 0 10 0" />
-        <text x="24" y="26" textAnchor="middle" fontFamily={FONT.elite} fontSize="8" letterSpacing=".5" fill="#3A211C" stroke="none">
+        <text x="24" y="26" textAnchor="middle" fontFamily={FONT.elite} fontSize="8" letterSpacing=".5" fill={ink} stroke="none">
           {mon}
         </text>
-        <text x="24" y="37" textAnchor="middle" fontFamily={FONT.elite} fontSize="11" fill="#3A211C" stroke="none">
+        <text x="24" y="37" textAnchor="middle" fontFamily={FONT.elite} fontSize="11" fill={ink} stroke="none">
           {day}
         </text>
       </svg>
@@ -239,12 +245,42 @@ function Letter({ theme, text, size, lineHeight }: { theme: Theme; text: string;
   );
 }
 
-function Title({ theme, text, desk }: { theme: Theme; text: string; desk?: boolean }) {
+/**
+ * 제목. 두 줄까지 쓴다. 낱말 사이에서 줄을 바꾸고, 한 줄보다 긴 낱말만 중간에서 끊는다.
+ * 글자 수 제한(src/lib/text.ts)은 가장 좁은 자리에서도 두 줄에 들어가게 잡았다. 넘치면 둘째 줄 끝을 줄인다.
+ */
+/** 가장 좁은 제목 자리(붉은 양 폰)에서 한 줄에 들어가는 글자 수 */
+const TITLE_LINE = 9;
+
+/**
+ * 제목은 낱말 사이에서만 줄을 바꾼다. 다만 한 줄보다 긴 낱말은 어디서든 끊을 수 있게 해 둔다.
+ * 그래야 띄어쓰기 없는 긴 제목이 "열한 자 + 한 자"가 아니라 비슷한 길이의 두 줄로 나뉜다.
+ */
+function titleParts(text: string): ReactNode {
+  return text.split(/(\s+)/).map((word, i) => {
+    const chars = graphemes(word);
+    if (chars.length < TITLE_LINE || !word.trim()) return word;
+    return (
+      <Fragment key={i}>
+        {chars.map((c, j) => (
+          <Fragment key={j}>
+            {j > 0 && <wbr />}
+            {c}
+          </Fragment>
+        ))}
+      </Fragment>
+    );
+  });
+}
+
+function Title({ theme, text: raw, desk }: { theme: Theme; text: string; desk?: boolean }) {
   const s = SKIN[theme];
+  const text = titleParts(raw);
+  const two: CSSProperties = { margin: 0, minWidth: 0, color: s.accent, wordBreak: 'keep-all', overflowWrap: 'anywhere', textWrap: 'balance', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden' };
   return theme === 'christmas' ? (
-    <h1 style={{ margin: 0, minWidth: 0, fontFamily: FONT.bagel, fontWeight: 400, fontSize: desk ? 36 : 30, lineHeight: desk ? '46px' : '38px', color: s.accent, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{text}</h1>
+    <h1 style={{ ...two, fontFamily: FONT.bagel, fontWeight: 400, fontSize: desk ? 36 : 30, lineHeight: desk ? '44px' : '36px' }}>{text}</h1>
   ) : (
-    <h1 style={{ margin: 0, minWidth: 0, fontWeight: 900, fontSize: desk ? 34 : 28, lineHeight: desk ? '46px' : '38px', letterSpacing: -1, color: s.accent, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{text}</h1>
+    <h1 style={{ ...two, fontWeight: 900, fontSize: desk ? 34 : 28, lineHeight: desk ? '44px' : '36px', letterSpacing: -1 }}>{text}</h1>
   );
 }
 
@@ -294,11 +330,14 @@ export function CardStage({ theme, card, headLeft, headRight, postmark, player, 
       <Disc theme={theme} size={310} spinning={!!player?.playing} lift={22} style={{ left: 20, top: 0 }} />
       <Paper theme={theme} style={{ position: 'absolute', left: 0, top, width: 350, height: h - top }} inner={{ padding: 12, gap: 12 }}>
         <Head theme={theme} left={headLeft} right={headRight} />
-        <Photos photos={card.photos} slot={s.slot} ink={s.ink} style={{ height: photoH, flexShrink: 0 }} />
+        <div style={{ position: 'relative', flexShrink: 0 }}>
+          <Photos photos={card.photos} slot={s.slot} ink={s.ink} style={{ height: photoH }} />
+          {x && <XmasDeco {...postmark} onPhoto />}
+        </div>
         <div style={{ flex: '1 1 0', minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, height: x ? 56 : undefined, flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexShrink: 0 }}>
             <Title theme={theme} text={card.title || '엽서 제목'} />
-            {x ? <XmasDeco {...postmark} /> : <div style={{ fontFamily: FONT.serif }}><Bok size={40} bg={s.accent} color={s.paper} /></div>}
+            {!x && <div style={{ flexShrink: 0, fontFamily: FONT.serif }}><Bok size={40} bg={s.accent} color={s.paper} /></div>}
           </div>
           <Letter theme={theme} text={card.letter} size={15} lineHeight={x ? 26 : 27} />
         </div>
@@ -325,9 +364,9 @@ export function DeskStage({ theme, card, headLeft, headRight, postmark, player, 
       <Disc theme={theme} size={440} spinning={!!player?.playing} lift={30} style={{ left: 130, top: 40 }} />
       <Paper theme={theme} style={{ position: 'absolute', left: 570, top: 200, width: 600, height: 460, transform: 'rotate(1.5deg)', filter: x ? 'drop-shadow(0 4px 10px rgba(20,0,0,.45))' : undefined }} inner={{ padding: x ? '16px 28px 14px 48px' : '18px 28px 14px 50px', gap: 10 }}>
         <Head theme={theme} left={headLeft} right={headRight} desk />
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, height: x ? 56 : 52, flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: x ? 56 : 52, flexShrink: 0 }}>
           <Title theme={theme} text={card.title || '엽서 제목'} desk />
-          {x ? <XmasDeco {...postmark} /> : <Bok size={46} bg={s.accent} color={s.paper} />}
+          {x ? <XmasDeco {...postmark} /> : <div style={{ flexShrink: 0 }}><Bok size={46} bg={s.accent} color={s.paper} /></div>}
         </div>
         <Letter theme={theme} text={card.letter} size={16} lineHeight={x ? 28 : 29} />
         <div style={{ height: 1, flexShrink: 0, background: x ? '#E6D5B5' : s.accent }} />

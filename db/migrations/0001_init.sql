@@ -1,5 +1,5 @@
 -- 표 세 개를 만든다. 설명은 docs/04-데이터구조.md에 있다.
--- 글자 수(제목 20자, 편지 500자와 1000자)는 서버 코드에서 검사하고, 여기에는 바이트 상한만 둔다.
+-- 글자 수(제목 12자, 편지 500자와 1000자)는 서버 코드에서 검사하고, 여기에는 바이트 상한만 둔다.
 
 create table mails (
   id            bigint generated always as identity primary key,

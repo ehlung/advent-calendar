@@ -3,7 +3,7 @@
 
 export const LIMITS = {
   /** 제목 글자 수 */
-  title: 20,
+  title: 12,
   /** 캘린더 하루 칸의 편지 글자 수 */
   dayLetter: 500,
   /** 일회성 엽서와 마지막 선물의 편지 글자 수 */
@@ -30,6 +30,11 @@ export function normalizeText(text: string): string {
 /** 눈에 보이는 글자 수. 공백과 줄 바꿈도 센다 */
 export function countChars(text: string): number {
   return Array.from(segmenter.segment(text)).length;
+}
+
+/** 눈에 보이는 글자 단위로 나눈다 */
+export function graphemes(text: string): string[] {
+  return Array.from(segmenter.segment(text), (s) => s.segment);
 }
 
 /** 글자 수가 max를 넘으면 앞에서부터 max자만 남긴다 */
