@@ -18,7 +18,9 @@ const STORE = 'US';
 export async function searchSongs(term: string, signal?: AbortSignal): Promise<Song[]> {
   const query = term.trim();
   if (!query) return [];
-  const url = `https://itunes.apple.com/search?${new URLSearchParams({ term: query, country: STORE, media: 'music', entity: 'song', limit: '12' })}`;
+  // media=music은 넣지 않는다. iOS Safari는 이 조건이 붙은 주소로 가는 요청을 막아서(Load failed) 아이폰에서 노래를 찾을 수 없게 된다.
+  // entity=song만으로도 노래만 나오고, 결과도 같다. 확인한 방법은 docs/decisions/2026-12-24-노래-방식.md에 있다.
+  const url = `https://itunes.apple.com/search?${new URLSearchParams({ term: query, country: STORE, entity: 'song', limit: '12' })}`;
   const response = await fetch(url, { signal });
   if (!response.ok) throw new Error(`노래 검색 실패: ${response.status}`);
   const body = (await response.json()) as { results?: Track[] };
