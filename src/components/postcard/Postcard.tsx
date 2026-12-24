@@ -7,6 +7,8 @@ import { Fragment, useState, type CSSProperties, type ReactNode } from 'react';
 import { clock, type Player } from '@/components/player/usePreview';
 import { NextIcon, PauseIcon, PlayIcon, PrevIcon } from '@/components/ui/icons';
 import { graphemes } from '@/lib/text';
+import { SKINS } from '@/themes/christmas/icons';
+import { XmasIcon } from '@/themes/christmas/Stamp';
 import { Bok } from '@/themes/sheep-2027/Tile';
 import { FONT } from '@/themes/tokens';
 import type { Theme } from '@/types/mail';
@@ -28,6 +30,8 @@ export type CardProps = {
   headRight: string;
   /** 크리스마스 엽서의 소인 */
   postmark: { mon: string; day: number };
+  /** 크리스마스 엽서의 우표 종류. 캘린더 칸의 우표와 같은 번호다 */
+  stamp: number;
   player: Player | null;
   /** 캘린더에서 열었을 때만 준다. 일회성 엽서에는 이전, 다음 단추가 없다 */
   nav?: CardNav;
@@ -107,35 +111,34 @@ export function Photos({ photos, slot, ink, style, fit = 'cover' }: { photos: { 
 }
 
 /**
- * 크리스마스 엽서의 장식: 작은 우표와 소인. 폰과 아이패드에서는 사진의 오른쪽 아래에 겹쳐 놓고(onPhoto),
- * 컴퓨터에서는 제목 옆에 둔다. 사진 위에서는 소인을 밝은 색으로 찍어 어떤 사진에서도 보이게 한다.
+ * 크리스마스 엽서의 장식: 작은 우표와 소인. 우표는 캘린더에서 그 칸에 그린 우표와 같은 색, 같은 그림이다.
+ * 폰과 아이패드에서는 엽서 오른쪽 위(머리말 줄)에 조금 줄여서 놓고, 컴퓨터에서는 제목 옆에 둔다.
  */
-function XmasDeco({ mon, day, onPhoto }: { mon: string; day: number; onPhoto?: boolean }) {
-  const ink = onPhoto ? '#FFFDF7' : '#3A211C';
+function XmasDeco({ mon, day, stamp, scale = 1 }: { mon: string; day: number; stamp: number; scale?: number }) {
+  const ink = '#3A211C';
+  const skin = SKINS[stamp % SKINS.length];
   return (
-    <div aria-hidden="true" style={onPhoto ? { position: 'absolute', right: 8, bottom: 10, width: 96, height: 56, pointerEvents: 'none' } : { position: 'relative', flexShrink: 0, width: 96, height: 56 }}>
-      <div style={{ position: 'absolute', right: 4, top: -2, width: 48, height: 60, transform: 'rotate(6deg)', filter: 'drop-shadow(0 1px 1.5px rgba(58,33,28,.35))' }}>
-        <div className="ministamp" style={{ height: '100%', padding: 6, background: '#FFFFFF' }}>
-          <div style={{ height: '100%', background: '#2F6B4F', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <svg viewBox="0 0 60 60" width="32" height="32">
-              <path d="M22 54V22a11 11 0 0 1 22 0v4h-8v-4a3 3 0 0 0-6 0V54z" fill="#C23B34" />
-              <path d="M22 32l8-4v5l-8 4zM22 44l8-4v5l-8 4zM36.5 11.5l6 5-2.5 3-6-5z" fill="#FBF6EA" />
-            </svg>
+    <div aria-hidden="true" style={{ position: 'relative', flexShrink: 0, width: 96 * scale, height: 56 * scale }}>
+      <div style={{ position: 'absolute', left: 0, top: 0, width: 96, height: 56, transform: scale === 1 ? undefined : `scale(${scale})`, transformOrigin: '0 0' }}>
+        <div style={{ position: 'absolute', right: 4, top: -2, width: 48, height: 60, transform: 'rotate(6deg)', filter: 'drop-shadow(0 1px 1.5px rgba(58,33,28,.35))' }}>
+          <div className="ministamp" style={{ height: '100%', padding: 6, background: '#FFFFFF' }}>
+            <div style={{ height: '100%', background: skin.panel, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <XmasIcon name={skin.icon} size={32} />
+            </div>
           </div>
         </div>
+        <svg viewBox="0 0 96 56" width="96" height="56" fill="none" stroke={ink} strokeWidth="1.2" style={{ position: 'absolute', left: 0, top: 0, opacity: 0.6 }}>
+          <circle cx="24" cy="28" r="21" />
+          <circle cx="24" cy="28" r="15" />
+          <path d="M46 17q5-4 10 0t10 0 10 0 10 0 10 0M47 24q5-4 10 0t10 0 10 0 10 0 9 0M47 32q5-4 10 0t10 0 10 0 10 0 9 0M46 39q5-4 10 0t10 0 10 0 10 0 10 0" />
+          <text x="24" y="26" textAnchor="middle" fontFamily={FONT.elite} fontSize="8" letterSpacing=".5" fill={ink} stroke="none">
+            {mon}
+          </text>
+          <text x="24" y="37" textAnchor="middle" fontFamily={FONT.elite} fontSize="11" fill={ink} stroke="none">
+            {day}
+          </text>
+        </svg>
       </div>
-      <svg viewBox="0 0 96 56" width="96" height="56" fill="none" stroke={ink} strokeWidth={onPhoto ? 1.4 : 1.2} style={{ position: 'absolute', left: 0, top: 0, opacity: onPhoto ? 0.95 : 0.6, filter: onPhoto ? 'drop-shadow(0 0 1.5px rgba(30,10,8,.6))' : undefined }}>
-        {/* 밝은 사진 위에서도 흰 소인이 읽히게 바탕을 살짝 어둡게 깐다 */}
-        <circle cx="24" cy="28" r="21" fill={onPhoto ? 'rgba(40,22,18,.34)' : 'none'} />
-        <circle cx="24" cy="28" r="15" />
-        <path d="M46 17q5-4 10 0t10 0 10 0 10 0 10 0M47 24q5-4 10 0t10 0 10 0 10 0 9 0M47 32q5-4 10 0t10 0 10 0 10 0 9 0M46 39q5-4 10 0t10 0 10 0 10 0 10 0" />
-        <text x="24" y="26" textAnchor="middle" fontFamily={FONT.elite} fontSize="8" letterSpacing=".5" fill={ink} stroke="none">
-          {mon}
-        </text>
-        <text x="24" y="37" textAnchor="middle" fontFamily={FONT.elite} fontSize="11" fill={ink} stroke="none">
-          {day}
-        </text>
-      </svg>
     </div>
   );
 }
@@ -319,7 +322,7 @@ function Paper({ theme, style, inner, children }: { theme: Theme; style: CSSProp
  * 폰과 아이패드의 엽서. 가로 350px, 세로 h(580~760)인 무대에 그린다. 바깥에서 화면에 맞게 배율을 건다.
  * 무대가 낮아지면 LP판이 덜 보이고 사진이 낮아져서 편지 자리가 남는다.
  */
-export function CardStage({ theme, card, headLeft, headRight, postmark, player, nav, h }: CardProps & { h: number }) {
+export function CardStage({ theme, card, headLeft, headRight, postmark, stamp, player, nav, h }: CardProps & { h: number }) {
   const s = SKIN[theme];
   const x = theme === 'christmas';
   const short = 760 - h;
@@ -329,11 +332,19 @@ export function CardStage({ theme, card, headLeft, headRight, postmark, player, 
     <div style={{ position: 'relative', width: 350, height: h, fontFamily: x ? FONT.dodum : FONT.serif, fontSize: 16, lineHeight: 'normal', textAlign: 'left' }}>
       <Disc theme={theme} size={310} spinning={!!player?.playing} lift={22} style={{ left: 20, top: 0 }} />
       <Paper theme={theme} style={{ position: 'absolute', left: 0, top, width: 350, height: h - top }} inner={{ padding: 12, gap: 12 }}>
-        <Head theme={theme} left={headLeft} right={headRight} />
-        <div style={{ position: 'relative', flexShrink: 0 }}>
-          <Photos photos={card.photos} slot={s.slot} ink={s.ink} style={{ height: photoH }} />
-          {x && <XmasDeco {...postmark} onPhoto />}
-        </div>
+        {x ? (
+          // 머리말을 두 줄로 쌓고 그 오른쪽에 우표와 소인을 둔다. 실제 엽서에서 우표가 붙는 자리다.
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 48, flexShrink: 0 }}>
+            <div style={{ fontFamily: FONT.elite, fontSize: 12, lineHeight: '16px', letterSpacing: 1, color: s.head }}>
+              <div>{headLeft}</div>
+              <div>{headRight}</div>
+            </div>
+            <XmasDeco {...postmark} stamp={stamp} scale={0.85} />
+          </div>
+        ) : (
+          <Head theme={theme} left={headLeft} right={headRight} />
+        )}
+        <Photos photos={card.photos} slot={s.slot} ink={s.ink} style={{ height: photoH }} />
         <div style={{ flex: '1 1 0', minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexShrink: 0 }}>
             <Title theme={theme} text={card.title || '엽서 제목'} />
@@ -356,7 +367,7 @@ export function CardStage({ theme, card, headLeft, headRight, postmark, player, 
 }
 
 /** 컴퓨터의 엽서. 1280x800 무대에 음반 커버(사진), LP판, 커버에서 꺼낸 엽서를 놓는다 */
-export function DeskStage({ theme, card, headLeft, headRight, postmark, player, nav }: CardProps) {
+export function DeskStage({ theme, card, headLeft, headRight, postmark, stamp, player, nav }: CardProps) {
   const s = SKIN[theme];
   const x = theme === 'christmas';
   return (
@@ -366,7 +377,7 @@ export function DeskStage({ theme, card, headLeft, headRight, postmark, player, 
         <Head theme={theme} left={headLeft} right={headRight} desk />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: x ? 56 : 52, flexShrink: 0 }}>
           <Title theme={theme} text={card.title || '엽서 제목'} desk />
-          {x ? <XmasDeco {...postmark} /> : <div style={{ flexShrink: 0 }}><Bok size={46} bg={s.accent} color={s.paper} /></div>}
+          {x ? <XmasDeco {...postmark} stamp={stamp} /> : <div style={{ flexShrink: 0 }}><Bok size={46} bg={s.accent} color={s.paper} /></div>}
         </div>
         <Letter theme={theme} text={card.letter} size={16} lineHeight={x ? 28 : 29} />
         <div style={{ height: 1, flexShrink: 0, background: x ? '#E6D5B5' : s.accent }} />
