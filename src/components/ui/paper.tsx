@@ -1,7 +1,7 @@
 'use client';
 
 // 만드는 사람 화면이 함께 쓰는 틀: 종이 바탕, 단추, 진행 표시, 링크 상자, 창.
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { BackIcon, CheckIcon, ClockIcon, CloseIcon, WarnIcon } from '@/components/ui/icons';
 import { Lines } from '@/components/ui/shell';
 import { useScrollLock } from '@/lib/useScrollLock';
@@ -116,9 +116,47 @@ export function KeepNote({ ui = BASE, until }: { ui?: Ui; until: string }) {
   );
 }
 
-/** 폰에서는 아래 시트, 넓은 화면에서는 가운데 창. 바깥을 누르거나 Esc를 누르면 닫힌다 */
-export function Dialog({ ui = BASE, label, onClose, alert, width, gap = 14, children }: { ui?: Ui; label: string; onClose: () => void; alert?: boolean; width?: number; gap?: number; children: ReactNode }) {
+/**
+ * 폰에서는 아래 시트, 넓은 화면에서는 가운데 창. 바깥을 누르거나 Esc를 누르면 닫힌다.
+ * tall은 안에서 내용이 바뀌거나 글을 입력하는 창에 쓴다. 높이를 고정해서 내용이 오갈 때 창이 움직이지 않고,
+ * 입력 칸이 화면 위쪽에 있어서 자판이 떠도 가려지지 않는다. 가려지면 iOS가 화면 전체를 밀어 올린다.
+ */
+export function Dialog({ ui = BASE, label, onClose, alert, width, gap = 14, tall, children }: { ui?: Ui; label: string; onClose: () => void; alert?: boolean; width?: number; gap?: number; tall?: boolean; children: ReactNode }) {
   useScrollLock();
+  const root = useRef<HTMLDivElement>(null);
+  // 창이 떠 있는 동안 손가락으로 끌어도 뒤 화면이 따라 움직이지 않게 한다.
+  // iOS는 자판이 떠 있으면 body의 스크롤을 잠가도 보이는 화면을 끌어 옮길 수 있다.
+  // 창 안의 스크롤되는 목록은 그대로 두고, 목록이 끝에 닿은 뒤 더 끄는 것만 막는다.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    let startY = 0;
+    const scroller = (target: EventTarget | null): HTMLElement | null => {
+      for (let at = target instanceof HTMLElement ? target : null; at && at !== el; at = at.parentElement) {
+        if (at.scrollHeight <= at.clientHeight + 1) continue;
+        const flow = getComputedStyle(at).overflowY;
+        if (flow === 'auto' || flow === 'scroll') return at;
+      }
+      return null;
+    };
+    const onStart = (e: TouchEvent) => {
+      startY = e.touches[0].clientY;
+    };
+    const onMove = (e: TouchEvent) => {
+      if (!e.cancelable || e.touches.length !== 1) return;
+      const box = scroller(e.target);
+      const dy = e.touches[0].clientY - startY;
+      const atTop = !box || box.scrollTop <= 0;
+      const atEnd = !box || box.scrollTop + box.clientHeight >= box.scrollHeight - 1;
+      if (!box || (dy > 0 && atTop) || (dy < 0 && atEnd)) e.preventDefault();
+    };
+    el.addEventListener('touchstart', onStart, { passive: true });
+    el.addEventListener('touchmove', onMove, { passive: false });
+    return () => {
+      el.removeEventListener('touchstart', onStart);
+      el.removeEventListener('touchmove', onMove);
+    };
+  }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -127,9 +165,9 @@ export function Dialog({ ui = BASE, label, onClose, alert, width, gap = 14, chil
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 40, fontFamily: FONT.dodum, fontSize: 15, lineHeight: '22px', color: ui.ink }}>
+    <div ref={root} style={{ position: 'fixed', inset: 0, zIndex: 40, fontFamily: FONT.dodum, fontSize: 15, lineHeight: '22px', color: ui.ink }}>
       <button type="button" onClick={onClose} aria-label="창 닫기" tabIndex={-1} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', padding: 0, border: 'none', background: 'rgba(40,10,8,.6)' }} />
-      <div className="dialog" role={alert ? 'alertdialog' : 'dialog'} aria-modal="true" aria-label={label} style={{ background: ui.paper, gap, ['--dialog-w' as string]: width ? `${width}px` : undefined }}>
+      <div className={tall ? 'dialog dialog-tall' : 'dialog'} role={alert ? 'alertdialog' : 'dialog'} aria-modal="true" aria-label={label} style={{ background: ui.paper, gap, ['--dialog-w' as string]: width ? `${width}px` : undefined }}>
         <div className="dialog-grip" aria-hidden="true" style={{ background: ui.line }} />
         {children}
       </div>

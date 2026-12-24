@@ -21,6 +21,7 @@ export function SongSheet({ ui, current, onPick, onClose }: { ui: Ui; current: S
   const audio = useRef<HTMLAudioElement | null>(null);
   const asked = useRef('');
   const abort = useRef<AbortController | null>(null);
+  const field = useRef<HTMLInputElement>(null);
 
   const search = (value: string) => {
     const query = value.trim();
@@ -74,20 +75,22 @@ export function SongSheet({ ui, current, onPick, onClose }: { ui: Ui; current: S
   };
 
   return (
-    <Dialog ui={ui} label="노래 고르기" onClose={onClose} width={480} gap={12}>
+    <Dialog ui={ui} label="노래 고르기" onClose={onClose} width={480} gap={12} tall>
       <DialogHead ui={ui} title="노래 고르기" onClose={onClose} />
       <form
         role="search"
         onSubmit={(e) => {
           e.preventDefault();
           search(term);
+          // 자판의 검색을 누르면 자판을 내려서 찾은 노래가 다 보이게 한다
+          field.current?.blur();
         }}
         style={{ position: 'relative', flexShrink: 0 }}
       >
         <SearchIcon style={{ position: 'absolute', left: 14, top: 14 }} />
-        <input type="search" autoFocus enterKeyHint="search" aria-label="노래 제목이나 가수 이름으로 찾기" placeholder="노래 제목이나 가수 이름" value={term} onChange={(e) => setTerm(e.target.value)} style={{ ...fieldStyle(ui), padding: '0 14px 0 42px' }} />
+        <input ref={field} type="search" autoFocus enterKeyHint="search" aria-label="노래 제목이나 가수 이름으로 찾기" placeholder="노래 제목이나 가수 이름" value={term} onChange={(e) => setTerm(e.target.value)} style={{ ...fieldStyle(ui), padding: '0 14px 0 42px' }} />
       </form>
-      <div role="radiogroup" aria-label="찾은 노래" aria-busy={state === 'loading'} style={{ minHeight: 72, overflowX: 'hidden', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div role="radiogroup" aria-label="찾은 노래" aria-busy={state === 'loading'} onTouchMove={() => field.current?.blur()} style={{ flexGrow: 1, minHeight: 72, overflowX: 'hidden', overflowY: 'auto', overscrollBehavior: 'contain', display: 'flex', flexDirection: 'column', gap: 8 }}>
         {songs.map((song) => {
           const on = picked?.trackId === song.trackId;
           const sounding = playing === song.trackId;

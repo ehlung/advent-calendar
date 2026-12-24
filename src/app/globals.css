@@ -32,6 +32,12 @@ body {
 
 /* iOS Safari는 날짜 칸을 자기 방식으로 그려서, 너비를 100%로 줘도 안쪽 여백과 테두리만큼 칸 밖으로 넘친다.
    기본 모양을 끄고 최소 너비를 없애면 다른 입력 칸과 같은 크기로 그려진다. */
+/* 단추를 길게 눌러도 글자가 선택되거나 iOS의 돋보기와 메뉴가 뜨지 않게 한다 */
+button {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
 input[type='date'] {
   -webkit-appearance: none;
   appearance: none;
@@ -231,6 +237,10 @@ select:focus-visible {
   flex-direction: column;
   word-break: keep-all;
 }
+/* 높이를 고정한 창. 쓰는 까닭은 Dialog의 tall 설명에 있다 */
+.dialog-tall {
+  height: calc(var(--app-h, 100svh) - 60px);
+}
 .dialog-grip {
   align-self: center;
   width: 40px;
@@ -250,6 +260,9 @@ select:focus-visible {
     padding: 12px 24px 24px;
     border-radius: 16px;
     box-shadow: 0 8px 30px rgba(30, 0, 0, 0.45);
+  }
+  .dialog-tall {
+    height: min(640px, calc(var(--app-h, 100svh) - 80px));
   }
   .dialog-grip {
     display: none;
