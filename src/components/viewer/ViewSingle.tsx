@@ -7,6 +7,7 @@ import { usePreview } from '@/components/player/usePreview';
 import { ENVELOPE, Envelope, EnvelopeDecor } from '@/components/postcard/Envelope';
 import { Scaled, fitStage } from '@/components/postcard/Fit';
 import { CardStage, DeskStage } from '@/components/postcard/Postcard';
+import { BackToEdit, useEditHref } from '@/components/viewer/BackToEdit';
 import { cardMeta } from '@/lib/cardMeta';
 import { todayIn } from '@/lib/dates';
 import { deviceOf } from '@/lib/layout';
@@ -26,6 +27,7 @@ export function ViewSingle({ data }: { data: Data }) {
   const [stage, setStage] = useState<'closed' | 'open' | 'card'>('closed');
   const timer = useRef<number | null>(null);
   const player = usePreview(card.song.previewUrl);
+  const editHref = useEditHref();
 
   useEffect(
     () => () => {
@@ -109,6 +111,7 @@ export function ViewSingle({ data }: { data: Data }) {
           <Envelope theme={theme} onOpen={open} mon={meta.postmark.mon} day={meta.postmark.day} dateText={meta.headRight} photoUrl={card.photos[0]?.url ?? null} />
         </div>
       </div>
+      {editHref && <BackToEdit href={editHref} style={{ position: 'absolute', left: device === 'phone' ? 20 : 32, top: device === 'phone' ? 2 : 16, zIndex: 5 }} />}
     </div>
   );
 }

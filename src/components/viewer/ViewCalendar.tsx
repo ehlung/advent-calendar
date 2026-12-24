@@ -7,6 +7,7 @@ import { CalendarHead, GiftBand, Grid, MakeLink, Progress, frameOf, giftHeight, 
 import { usePreview } from '@/components/player/usePreview';
 import { GiftStage } from '@/components/postcard/Gift';
 import { CardStage, DeskStage } from '@/components/postcard/Postcard';
+import { BackToEdit, useEditHref } from '@/components/viewer/BackToEdit';
 import { StageFrame } from '@/components/viewer/StageFrame';
 import { cardMeta, era } from '@/lib/cardMeta';
 import { diffDays, formatDotted, formatMonthDay, parts } from '@/lib/dates';
@@ -15,7 +16,7 @@ import { preloadImages } from '@/lib/preload';
 import { useWindowSize, type WindowSize } from '@/lib/useWindowSize';
 import { XmasPlaceholder, XmasStamp } from '@/themes/christmas/Stamp';
 import { SheepPlaceholder, SheepTile } from '@/themes/sheep-2027/Tile';
-import { CALENDAR_BG, MONTHS, VIEW } from '@/themes/tokens';
+import { CALENDAR_BG, FONT, MONTHS, VIEW } from '@/themes/tokens';
 import type { CardContent, ViewData, ViewDay } from '@/types/mail';
 
 type Data = Extract<ViewData, { kind: 'calendar' }>;
@@ -50,6 +51,7 @@ export function ViewCalendar({ data }: { data: Data }) {
   const params = useSearchParams();
   const pathname = usePathname();
   const pushed = useRef(false);
+  const editHref = useEditHref();
 
   const open = (query: string) => {
     pushed.current = true;
@@ -81,7 +83,9 @@ export function ViewCalendar({ data }: { data: Data }) {
   const hasGift = data.gift.state !== 'none';
   const tailH = hasGift ? giftH : 28;
   // 격자를 뺀 나머지의 높이: 위아래 여백, 머리말, 진행 막대, 선물 띠, "나도 만들기", 그 사이의 틈
-  const chrome = desk ? 48 + headH + tailH + 32 : 36 + headH + 28 + (hasGift ? giftH + 16 : 0) + 28 + 48;
+  // 만든 사람에게는 맨 위에 "편집으로" 줄이 하나 더 있다. 위 여백 24px 안으로 20px 올려 놓아서 40px만 더 든다
+  const BACK = editHref ? 40 : 0;
+  const chrome = BACK + (desk ? 48 + headH + tailH + 32 : 36 + headH + 28 + (hasGift ? giftH + 16 : 0) + 28 + 48);
   const frame = win ? frameOf(total, win, device, chrome) : null;
 
   const band =
@@ -97,6 +101,12 @@ export function ViewCalendar({ data }: { data: Data }) {
   return (
     <div style={{ minHeight: 'var(--app-h, 100svh)', ...CALENDAR_BG[theme], fontFamily: v.font, fontSize: 15, lineHeight: '22px', color: v.color }}>
       <div style={{ minHeight: 'var(--app-h, 100svh)', width: '100%', maxWidth: 1500, margin: '0 auto', padding: `24px ${pad}px ${desk ? 24 : 12}px`, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {editHref && (
+          <div style={{ height: 44, flexShrink: 0, marginTop: -20, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <BackToEdit href={editHref} />
+            <span style={{ fontFamily: FONT.dodum, fontSize: 13, lineHeight: '18px', opacity: 0.8, whiteSpace: 'nowrap' }}>받는 사람이 보는 화면</span>
+          </div>
+        )}
         {desk ? (
           <div style={{ height: headH, flexShrink: 0, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 40 }}>
             <CalendarHead theme={theme} device={device} start={data.startDate} end={data.endDate} />

@@ -30,6 +30,15 @@ body {
   text-wrap: balance;
 }
 
+/* iOS Safari는 날짜 칸을 자기 방식으로 그려서, 너비를 100%로 줘도 안쪽 여백과 테두리만큼 칸 밖으로 넘친다.
+   기본 모양을 끄고 최소 너비를 없애면 다른 입력 칸과 같은 크기로 그려진다. */
+input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  max-width: 100%;
+}
+
 /* 안내 문구의 문장 하나. 한 줄에 다 들어가지 않으면 문장 사이에서 먼저 줄이 바뀐다. src/components/ui/shell.tsx의 Lines가 쓴다. */
 .line {
   display: inline-block;

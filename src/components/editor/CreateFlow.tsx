@@ -297,7 +297,7 @@ function Flow({ initialKind }: { initialKind: MailKind }) {
           <ThemeCard theme="christmas" kind={kind} on={theme === 'christmas'} onPick={() => setTheme('christmas')} name="크리스마스" desc={cal ? '우표 모양 칸, 눈 내리는 빨간 배경' : '빨간 봉투와 우표 모양 엽서'} />
           <ThemeCard theme="sheep-2027" kind={kind} on={theme === 'sheep-2027'} onPick={() => setTheme('sheep-2027')} name="2027 붉은 양" desc={cal ? '연하장 모양 칸, 정미년 새해 인사' : '연하장 봉투와 새해 엽서'} />
         </div>
-        <p className="keep" style={{ margin: 0, fontSize: 13, lineHeight: '20px', color: U.sub }}>만든 뒤에는 테마{cal ? '와 기간' : ''}을 바꿀 수 없어요.</p>
+        <p className="keep" style={{ margin: 0, fontSize: 13, lineHeight: '20px', color: U.sub }}>만든 뒤에는 {cal ? '테마와 기간을' : '테마를'} 바꿀 수 없어요.</p>
         {error && (
           <p role="alert" style={{ margin: 0, fontSize: 13, lineHeight: '20px', color: U.accent }}>
             {error}

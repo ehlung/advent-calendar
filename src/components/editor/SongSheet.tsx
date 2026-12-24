@@ -107,7 +107,7 @@ export function SongSheet({ ui, current, onPick, onClose }: { ui: Ui; current: S
           );
         })}
         {songs.length === 0 && state !== 'error' && (
-          <p style={{ margin: 0, padding: '22px 0', textAlign: 'center', fontSize: 14, lineHeight: '22px', color: ui.sub }}><Lines>{state === 'loading' ? '찾는 중이에요.' : state === 'empty' ? '찾은 노래가 없어요. 다른 말로 찾아 보세요.' : '제목이나 가수 이름을 적으면 찾아 드려요. 한글로 찾아도 제목은 영어로 나올 수 있어요.'}</Lines></p>
+          <p style={{ margin: 0, padding: '22px 0', textAlign: 'center', fontSize: 14, lineHeight: '22px', color: ui.sub }}><Lines>{state === 'loading' ? '찾는 중이에요.' : state === 'empty' ? '찾은 노래가 없어요. 다른 말로 찾아보세요.' : '제목이나 가수 이름을 적으면 찾아 드려요. 한글로 찾아도 제목은 영어로 나올 수 있어요.'}</Lines></p>
         )}
         {state === 'error' && <p role="alert" style={{ margin: 0, padding: '22px 0', textAlign: 'center', fontSize: 14, lineHeight: '22px', color: ui.accent }}><Lines>노래를 찾지 못했어요. 조금 뒤에 다시 찾아 주세요.</Lines></p>}
       </div>

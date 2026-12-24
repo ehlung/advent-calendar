@@ -57,7 +57,7 @@ export function LinkSheet({ ui, kind, editId, viewId, keepUntil, emptyCount = 0,
     kind === 'single'
       ? '링크 하나를 여러 사람에게 보내도 돼요. 받는 사람마다 자기 화면에서 봉투를 따로 열어요.'
       : emptyCount > 0
-        ? `아직 ${emptyCount}칸이 비어 있어요. 빈 칸은 날짜가 와도 "준비 중"으로 보여요. 링크를 보낸 뒤에도 채울 수 있어요.`
+        ? `아직 ${emptyCount}칸이 비어 있어요. 빈칸은 날짜가 와도 "준비 중"으로 보여요. 링크를 보낸 뒤에도 채울 수 있어요.`
         : '모든 칸을 채웠어요. 링크를 보낸 뒤에도 내용을 고칠 수 있어요.';
   return (
     <Dialog ui={ui} label="전달 링크" onClose={onClose}>

@@ -203,7 +203,7 @@ export function CardEditor({ theme, mode, editId, initial, defaultDate, header, 
                   </div>
                 ))}
                 {draft.photos.length < LIMITS.photos && (
-                  <button type="button" onClick={() => fileRef.current?.click()} disabled={busy} aria-label="사진 추가" className="photo-tile" style={{ padding: 0, border: `1.5px dashed ${ui.ink}`, borderRadius: 0, background: 'none', color: ui.ink, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <button type="button" onClick={() => fileRef.current?.click()} disabled={busy} aria-label="사진 추가" className="photo-tile" style={{ padding: 0, border: `1.5px dashed ${ui.ink}`, borderRadius: 2, background: 'none', color: ui.ink, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <PlusIcon />
                   </button>
                 )}
