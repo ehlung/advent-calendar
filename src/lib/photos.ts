@@ -1,9 +1,11 @@
 'use client';
 
 // 사진을 브라우저에서 줄여서 저장소에 바로 올린다. 크기 제한을 사람에게 드러내지 않고 우리가 맞춘다.
+// 형식도 가리지 않는다. 브라우저가 열 수 있으면 그대로 줄이고, HEIC를 열지 못하면 변환기로 푼다 (src/lib/heic.ts).
 // 한 장을 두 가지 크기로 올린다. 큰 사진은 긴 변 2048px, 화면용 작은 사진은 긴 변 1280px이고 둘 다 JPEG 화질 85다.
 // 엽서는 작은 사진으로 그리고, 큰 사진은 크게 볼 때만 받는다. 서버는 5MB를 넘는 파일을 받지 않는다 (docs/04-데이터구조.md).
 import { requestUploadsAction } from '@/app/actions';
+import { decodeHeic, looksLikeHeic } from '@/lib/heic';
 import { LIMITS } from '@/lib/text';
 import type { PhotoInput } from '@/types/mail';
 
@@ -35,8 +37,17 @@ async function decode(file: Blob): Promise<Source> {
     return { image: img, width: img.naturalWidth, height: img.naturalHeight, close: () => URL.revokeObjectURL(url) };
   } catch {
     URL.revokeObjectURL(url);
-    throw new Error(CANNOT_OPEN);
   }
+  // 브라우저가 열지 못한 것이 HEIC이면 변환기를 내려받아 푼다
+  try {
+    if (await looksLikeHeic(file)) {
+      const bitmap = await decodeHeic(file);
+      return { image: bitmap, width: bitmap.width, height: bitmap.height, close: () => bitmap.close() };
+    }
+  } catch {
+    // 아래에서 열 수 없다고 알린다
+  }
+  throw new Error(CANNOT_OPEN);
 }
 
 const toJpeg = (canvas: HTMLCanvasElement, quality: number) =>

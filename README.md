@@ -57,6 +57,10 @@ curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/clea
 
 이렇게 정한 이유는 [docs/decisions/2026-12-23-스택-선택.md](docs/decisions/2026-12-23-스택-선택.md)에 있습니다.
 
+## 가져다 쓴 코드
+
+아이폰 사진 형식(HEIC)을 열지 못하는 브라우저에서는 [libheif-js](https://github.com/catdad-experiments/libheif-js) 1.23.7을 내려받아 사진을 풉니다. [libheif](https://github.com/strukturag/libheif)와 [libde265](https://github.com/strukturag/libde265)를 묶은 배포본이고 LGPL v3입니다. 고치지 않고 그대로 씁니다. 사이트에서는 `/licenses` 화면에 같은 내용을 적었습니다.
+
 ## 폴더
 
 ```
@@ -69,6 +73,7 @@ curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/clea
     │   ├── create/          만들기
     │   ├── c/[viewId]/      받는 사람 화면
     │   ├── edit/[editId]/   수정 화면
+    │   ├── licenses/        오픈소스 고지
     │   ├── actions.ts       저장, 사진 올리기, 지우기 (서버 함수)
     │   └── api/cron/        정리 작업
     ├── components/
