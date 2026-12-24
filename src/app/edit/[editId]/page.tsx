@@ -9,7 +9,16 @@ import { loadEdit } from '@/lib/mails';
 import { UI } from '@/themes/tokens';
 
 // 수정용 링크는 주소를 아는 사람만 쓴다. 검색에 걸리지 않게 하고, 다른 사이트로 나갈 때 주소가 따라가지 않게 한다.
-export const metadata: Metadata = { title: '엽서 채우기 · 겨울우체국', robots: { index: false, follow: false }, referrer: 'no-referrer' };
+// 메신저에 잘못 붙였을 때 알아챌 수 있게, 미리보기는 그림 없이 수정용 링크라고만 알린다.
+const SHARE = { title: '수정용 링크예요', description: '엽서를 고치는 링크예요. 받는 사람에게는 전달 링크를 보내 주세요.' };
+export const metadata: Metadata = {
+  title: '엽서 채우기 · 겨울우체국',
+  description: SHARE.description,
+  openGraph: { type: 'website', siteName: '겨울우체국', locale: 'ko_KR', ...SHARE },
+  twitter: { card: 'summary', ...SHARE },
+  robots: { index: false, follow: false },
+  referrer: 'no-referrer',
+};
 
 type Props = { params: Promise<{ editId: string }> };
 

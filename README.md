@@ -67,6 +67,8 @@ curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/clea
 ├── docs/                    기획, 화면, 디자인, 결정 기록
 ├── db/migrations/           DB 테이블 변경 이력
 ├── public/themes/           테마별 일러스트와 질감 이미지
+├── public/og/               링크를 붙였을 때 보이는 그림
+├── public/badges/           Apple Music 배지
 └── src/
     ├── app/
     │   ├── page.tsx         첫 화면

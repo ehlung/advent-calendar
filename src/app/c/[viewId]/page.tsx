@@ -1,27 +1,38 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { connection } from 'next/server';
-import { Suspense } from 'react';
+import { cache, Suspense } from 'react';
 import { H1, Lines, PaperPage, primary } from '@/components/ui/shell';
 import { ViewCalendar } from '@/components/viewer/ViewCalendar';
 import { ViewSingle } from '@/components/viewer/ViewSingle';
 import { loadView } from '@/lib/mails';
+import { SHARE_IMAGE_SIZE, SITE_NAME, shareOf } from '@/lib/share';
 import { UI } from '@/themes/tokens';
 
-// 전달 링크는 받은 사람만 본다. 검색에 걸리지 않게 하고, Apple Music으로 나갈 때 주소가 따라가지 않게 한다.
-export const metadata: Metadata = {
-  title: '엽서가 도착했어요 · 겨울우체국',
-  description: '사진, 편지, 음악을 담은 엽서가 도착했어요.',
-  robots: { index: false, follow: false },
-  referrer: 'no-referrer',
-};
-
 type Props = { params: Promise<{ viewId: string }> };
+
+// 미리보기와 화면이 같은 내용을 한 번만 읽게 한다
+const getView = cache((viewId: string) => loadView(viewId));
+
+// 전달 링크는 받은 사람만 본다. 검색에 걸리지 않게 하고, Apple Music으로 나갈 때 주소가 따라가지 않게 한다.
+// 메신저에 붙였을 때의 제목과 그림은 src/lib/share.ts가 정한다.
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { viewId } = await params;
+  const share = shareOf(await getView(viewId));
+  return {
+    title: `엽서가 도착했어요 · ${SITE_NAME}`,
+    description: share.description,
+    openGraph: { type: 'website', siteName: SITE_NAME, locale: 'ko_KR', title: share.title, description: share.description, images: [{ url: share.image, ...SHARE_IMAGE_SIZE }] },
+    twitter: { card: 'summary_large_image', title: share.title, description: share.description, images: [share.image] },
+    robots: { index: false, follow: false },
+    referrer: 'no-referrer',
+  };
+}
 
 async function Body({ params }: Props) {
   const { viewId } = await params;
   await connection();
-  const data = await loadView(viewId);
+  const data = await getView(viewId);
   if (!data) {
     return (
       <PaperPage>
