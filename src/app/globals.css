@@ -7,6 +7,14 @@ body {
   min-height: 100%;
 }
 
+/* 폰에서 화면이 움직이지 않게 하는 두 가지.
+   - 사진의 왼쪽과 오른쪽을 이어서 누르면 브라우저가 두 번 눌러 확대로 받아들인다. 두 손가락 확대와 스크롤만 남긴다.
+   - 끝까지 스크롤한 뒤 더 당기면 화면 전체가 딸려 움직인다. */
+html {
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
 body {
   margin: 0;
   background: #fbf3e1;
@@ -206,7 +214,7 @@ select:focus-visible {
   right: 0;
   bottom: 0;
   box-sizing: border-box;
-  max-height: calc(100dvh - 60px);
+  max-height: calc(var(--app-h, 100svh) - 60px);
   padding: 8px 20px 24px;
   border-radius: 20px 20px 0 0;
   box-shadow: 0 -4px 20px rgba(30, 0, 0, 0.4);
@@ -228,7 +236,7 @@ select:focus-visible {
     top: 50%;
     bottom: auto;
     width: var(--dialog-w, 440px);
-    max-height: min(640px, calc(100dvh - 80px));
+    max-height: min(640px, calc(var(--app-h, 100svh) - 80px));
     transform: translate(-50%, -50%);
     padding: 12px 24px 24px;
     border-radius: 16px;
@@ -452,10 +460,6 @@ select:focus-visible {
   /* 아이패드와 컴퓨터는 쓰기 화면을 스크롤 없이 한 화면에 담는다. 편지 칸이 남는 높이를 쓰고, 모자라면 여기까지 줄어든다. */
   .letter-box {
     min-height: 72px;
-  }
-  /* 뒤 화면이 스크롤되지 않는 화면이라, 끝에서 더 당겨도 화면이 따라 움직이지 않게 한다. */
-  html {
-    overscroll-behavior: none;
   }
 }
 

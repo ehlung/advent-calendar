@@ -136,7 +136,7 @@ export function EditCalendar({ editId, data }: { editId: string; data: Data }) {
   );
 
   return (
-    <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', ...CALENDAR_BG[theme], fontFamily: FONT.dodum, fontSize: 15, lineHeight: '22px', color: VIEW[theme].color }}>
+    <div style={{ minHeight: 'var(--app-h, 100svh)', display: 'flex', flexDirection: 'column', ...CALENDAR_BG[theme], fontFamily: FONT.dodum, fontSize: 15, lineHeight: '22px', color: VIEW[theme].color }}>
       {bar}
       <div style={{ flexGrow: 1, width: '100%', maxWidth: 1500, margin: '0 auto', padding: `16px ${pad}px 24px`, display: 'flex', flexDirection: 'column' }}>
         <p className="keep" style={{ margin: '0 0 12px', minHeight: HINT, flexShrink: 0, fontSize: 13, lineHeight: '20px' }}><Lines>회색 칸은 아직 비어 있어요. 칸을 눌러 편지, 사진, 노래를 넣어요. 순서는 상관없어요.</Lines></p>

@@ -1,16 +1,17 @@
 'use client';
 
 // 쓰기 화면에서 보는 받는 사람 화면. 아직 저장하지 않은 내용으로 엽서를 그린다.
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useScrollLock } from '@/lib/useScrollLock';
+import { useWindowSize } from '@/lib/useWindowSize';
 import { FitBox } from '@/components/postcard/Fit';
 import { CardStage } from '@/components/postcard/Postcard';
 import { GiftStage } from '@/components/postcard/Gift';
-import { CloseIcon } from '@/components/ui/icons';
+import { BackIcon } from '@/components/ui/icons';
 import { cardMeta } from '@/lib/cardMeta';
 import { formatDotted } from '@/lib/dates';
 import { era } from '@/lib/cardMeta';
-import { CARD_BG, VIEW } from '@/themes/tokens';
+import { CARD_BG, FONT, VIEW } from '@/themes/tokens';
 import type { DateString, Theme } from '@/types/mail';
 import type { Draft } from './CardEditor';
 
@@ -34,23 +35,26 @@ export function DraftGift({ theme, draft, endDate, total }: { theme: Theme; draf
 
 /** 폰에서 "미리 보기"를 누르면 화면 전체로 보여 준다 */
 export function PreviewOverlay({ theme, onClose, children }: { theme: Theme; onClose: () => void; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const win = useWindowSize();
   useScrollLock();
   useEffect(() => {
+    box.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
+  // 돌아가는 단추는 받는 사람 화면의 "캘린더로"와 같은 자리(왼쪽 위)에 둔다
   return (
-    <div role="dialog" aria-modal="true" aria-label="받는 사람 화면 미리 보기" style={{ position: 'fixed', inset: 0, zIndex: 45, ...CARD_BG[theme], color: VIEW[theme].cardColor, fontFamily: VIEW[theme].cardFont, display: 'flex', flexDirection: 'column', padding: '12px 20px 20px', gap: 8 }}>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', height: 44, flexShrink: 0 }}>
-        <button type="button" onClick={onClose} autoFocus style={{ display: 'inline-flex', alignItems: 'center', gap: 8, height: 44, padding: 0, border: 'none', background: 'none', color: 'inherit', fontSize: 15 }}>
-          닫기
-          <CloseIcon size={18} />
-        </button>
-      </div>
-      <div style={{ flexGrow: 1, minHeight: 0, display: 'flex', pointerEvents: 'none' }}>
+    <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label="받는 사람 화면 미리 보기" style={{ position: 'fixed', inset: 0, zIndex: 45, outline: 'none', ...CARD_BG[theme], color: VIEW[theme].cardColor, fontFamily: VIEW[theme].cardFont, display: 'flex', flexDirection: 'column', padding: '12px 20px 20px', gap: 8 }}>
+      <button type="button" onClick={onClose} style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 4, height: 44, flexShrink: 0, padding: 0, border: 'none', background: 'none', color: 'inherit', fontFamily: FONT.dodum, fontSize: 15 }}>
+        <BackIcon />
+        쓰기로
+      </button>
+      {/* 높이는 잰 값으로 준다. 주소창이 접혀 화면이 길어져도 엽서 크기와 자리가 그대로다 */}
+      <div style={{ height: win ? win.h - 12 - 44 - 8 - 20 : undefined, flexGrow: win ? 0 : 1, flexShrink: 0, minHeight: 0, display: 'flex', pointerEvents: 'none' }}>
         <Fit>{children}</Fit>
       </div>
     </div>

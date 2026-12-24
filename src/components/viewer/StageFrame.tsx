@@ -46,7 +46,8 @@ export function StageFrame({ theme, win, onClose, label, minH, desk, children }:
             <BackIcon />
             캘린더로
           </button>
-          <div style={{ flexGrow: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          {/* 주소창이 접혀 화면이 길어져도 엽서가 따라 내려가지 않게, 남는 높이 대신 잰 높이를 준다 */}
+          <div style={{ minHeight: win.h - 12 - 44 - 8 - 20, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Scaled w={350} h={fit.h} scale={fit.scale}>
               {children(fit.h)}
             </Scaled>

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Bagel_Fat_One, Gowun_Batang, Gowun_Dodum, Great_Vibes, Noto_Serif_KR, Special_Elite } from 'next/font/google';
+import { SteadyHeight } from '@/components/ui/SteadyHeight';
 import { HOME_IMAGE, SHARE_IMAGE_SIZE, SITE_LEAD, SITE_NAME, siteUrl } from '@/lib/share';
 import './globals.css';
 
@@ -30,7 +31,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   const fonts = [bagel, dodum, batang, elite, serifKr, vibes].map((f) => f.variable).join(' ');
   return (
     <html lang="ko" className={fonts}>
-      <body>{children}</body>
+      <body>
+        <SteadyHeight />
+        {children}
+      </body>
     </html>
   );
 }

@@ -72,6 +72,27 @@ export function CardEditor({ theme, mode, editId, initial, defaultDate, header, 
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
+  // 미리 보기를 열 때 기록을 하나 쌓아서, 폰의 뒤로 가기로도 쓰던 화면으로 돌아오게 한다.
+  // 쌓지 않으면 뒤로 가기가 쓰기 화면 자체를 떠나 버린다.
+  const previewPushed = useRef(false);
+  const openPreview = () => {
+    window.history.pushState(null, '', window.location.href);
+    previewPushed.current = true;
+    setViewing(true);
+  };
+  const closePreview = () => {
+    if (previewPushed.current) window.history.back();
+    else setViewing(false);
+  };
+  useEffect(() => {
+    const onPop = () => {
+      previewPushed.current = false;
+      setViewing(false);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   const leave = (go: () => void) => {
     if (!dirty || window.confirm('저장하지 않은 내용이 있어요. 그래도 나갈까요?')) go();
   };
@@ -198,7 +219,7 @@ export function CardEditor({ theme, mode, editId, initial, defaultDate, header, 
                 </label>
                 {counter(draft.letter, letterMax)}
               </div>
-              <textarea id={`${id}-letter`} placeholder="편지를 써요" value={draft.letter} onChange={(e) => change({ letter: clampChars(e.target.value, letterMax) })} className="letter-box" style={{ flexGrow: 1, padding: '12px 14px', border: `1.5px solid ${ui.ink}`, borderRadius: 8, background: ui.field, color: ui.ink, fontSize: 15, lineHeight: '24px', resize: 'none' }} />
+              <textarea id={`${id}-letter`} placeholder="편지를 써요" value={draft.letter} onChange={(e) => change({ letter: clampChars(e.target.value, letterMax) })} className="letter-box" style={{ flexGrow: 1, padding: '12px 14px', border: `1.5px solid ${ui.ink}`, borderRadius: 8, background: ui.field, color: ui.ink, fontSize: 16, lineHeight: '24px', resize: 'none' }} />
               {gift && <p className="keep" style={{ margin: 0, fontSize: 13, lineHeight: '20px', color: ui.sub }}><Lines>링크는 편지에 주소 그대로 적어요. 받는 사람 화면에서 누를 수 있는 링크가 돼요.</Lines></p>}
             </div>
 
@@ -233,7 +254,7 @@ export function CardEditor({ theme, mode, editId, initial, defaultDate, header, 
               {error || (busy ? '잠시만요.' : saved ? '저장했어요.' : !complete ? `${single ? '제목, 날짜' : '제목'}, 사진, 편지, 노래를 모두 넣으면 저장할 수 있어요.` : '')}
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
-              <button type="button" onClick={() => setViewing(true)} style={secondary(ui)}>
+              <button type="button" onClick={openPreview} style={secondary(ui)}>
                 미리 보기
               </button>
               <button type="button" onClick={save} disabled={!canSave} style={{ ...primary(ui), ...(canSave ? null : disabled) }}>
@@ -263,7 +284,7 @@ export function CardEditor({ theme, mode, editId, initial, defaultDate, header, 
         />
       )}
       {viewing && (
-        <PreviewOverlay theme={theme} onClose={() => setViewing(false)}>
+        <PreviewOverlay theme={theme} onClose={closePreview}>
           {preview(draft)}
         </PreviewOverlay>
       )}

@@ -87,7 +87,7 @@ export function ViewSingle({ data }: { data: Data }) {
     cardLayer = (
       <div style={{ minHeight: '100%', padding: '12px 20px', display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div style={{ height: 16, flexShrink: 0 }} />
-        <div style={{ flexGrow: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ minHeight: win.h - 12 - 16 - 8 - 8 - 28 - 12, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Scaled w={350} h={fit.h} scale={fit.scale}>
             <CardStage {...props} h={fit.h} />
           </Scaled>

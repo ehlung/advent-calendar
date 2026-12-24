@@ -7,7 +7,7 @@ const BASE = UI.christmas;
 /** 위에 줄무늬 띠가 있는 종이 바탕. 안쪽 배치는 globals.css의 paper-body가 정한다 */
 export function PaperPage({ ui = BASE, wide, home, children }: { ui?: Ui; wide?: boolean; home?: boolean; children: ReactNode }) {
   return (
-    <div style={{ position: 'relative', minHeight: '100dvh', display: 'flex', flexDirection: 'column', background: ui.paper, fontFamily: FONT.dodum, fontSize: 15, lineHeight: '22px', color: ui.ink }}>
+    <div style={{ position: 'relative', minHeight: 'var(--app-h, 100svh)', display: 'flex', flexDirection: 'column', background: ui.paper, fontFamily: FONT.dodum, fontSize: 15, lineHeight: '22px', color: ui.ink }}>
       <div style={{ height: 8, flexShrink: 0, background: ui.strip }} />
       <div className={`paper-body${wide ? ' wide' : ''}${home ? ' home' : ''}`}>{children}</div>
     </div>
@@ -19,7 +19,8 @@ export const primary = (ui: Ui = BASE): CSSProperties => ({ ...button, border: '
 export const secondary = (ui: Ui = BASE): CSSProperties => ({ ...button, border: `1.5px solid ${ui.ink}`, background: 'none', color: ui.ink });
 export const disabled: CSSProperties = { opacity: 0.4 };
 
-export const fieldStyle = (ui: Ui = BASE): CSSProperties => ({ height: 48, width: '100%', padding: '0 14px', border: `1.5px solid ${ui.ink}`, borderRadius: 8, background: ui.field, color: ui.ink, fontSize: 15 });
+// iOS Safari는 글자가 16px보다 작은 입력 칸에 들어가면 화면을 확대한다. 입력 칸 글자는 16px 아래로 내리지 않는다
+export const fieldStyle = (ui: Ui = BASE): CSSProperties => ({ height: 48, width: '100%', padding: '0 14px', border: `1.5px solid ${ui.ink}`, borderRadius: 8, background: ui.field, color: ui.ink, fontSize: 16 });
 export const labelStyle = (ui: Ui = BASE): CSSProperties => ({ fontSize: 13, lineHeight: '18px', color: ui.sub });
 
 /**
