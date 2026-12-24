@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="3 3 58 58">
+  <title>겨울우체국</title>
+  <!--
+    톱니 테두리 우표에 봉투. 밝은 화면에서는 빨간 우표, 크림색 칸, 빨간 봉투이고
+    어두운 화면에서는 두 색을 맞바꾼다(크림색 우표, 빨간 칸, 크림색 봉투).
+  -->
+  <style>
+    .a { fill: #C8372D } .b { fill: #FBF3E1 } .s { stroke: #FBF3E1 }
+    @media (prefers-color-scheme: dark) {
+      .a { fill: #FBF3E1 } .b { fill: #C8372D } .s { stroke: #C8372D }
+    }
+  </style>
+  <mask id="p">
+    <rect width="64" height="64" fill="#fff"/>
+    <g fill="#000">
+      <circle cx="5" cy="5" r="3.7"/><circle cx="15.8" cy="5" r="3.7"/><circle cx="26.6" cy="5" r="3.7"/><circle cx="37.4" cy="5" r="3.7"/><circle cx="48.2" cy="5" r="3.7"/><circle cx="59" cy="5" r="3.7"/>
+      <circle cx="5" cy="59" r="3.7"/><circle cx="15.8" cy="59" r="3.7"/><circle cx="26.6" cy="59" r="3.7"/><circle cx="37.4" cy="59" r="3.7"/><circle cx="48.2" cy="59" r="3.7"/><circle cx="59" cy="59" r="3.7"/>
+      <circle cx="5" cy="15.8" r="3.7"/><circle cx="5" cy="26.6" r="3.7"/><circle cx="5" cy="37.4" r="3.7"/><circle cx="5" cy="48.2" r="3.7"/>
+      <circle cx="59" cy="15.8" r="3.7"/><circle cx="59" cy="26.6" r="3.7"/><circle cx="59" cy="37.4" r="3.7"/><circle cx="59" cy="48.2" r="3.7"/>
+    </g>
+  </mask>
+  <rect class="a" x="5" y="5" width="54" height="54" mask="url(#p)"/>
+  <rect class="b" x="14" y="14" width="36" height="36"/>
+  <rect class="a" x="20.800" y="24.500" width="22.400" height="15.400" rx="1.900"/>
+  <path class="s" d="M22.200 26.400l9.800 7.900 9.800-7.900" fill="none" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
