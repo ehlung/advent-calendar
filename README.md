@@ -2,7 +2,7 @@
 
 사진, 편지, 음악을 담아 링크로 보내는 연말연시 엽서입니다. 회원가입이 없습니다. 엽서 한 장만 보낼 수도 있고, 하루에 한 칸씩 열리는 캘린더로 만들 수도 있습니다.
 
-지금은 프로젝트 뼈대와 폴더 구조만 있습니다. 화면과 저장 기능은 아직 없습니다.
+만들기, 편집, 받는 사람 화면과 저장 기능이 있습니다. 아직 배포하지 않았습니다.
 
 ## 실행
 
@@ -34,6 +34,18 @@ cp .env.example .env.local
 
 값은 Neon 프로젝트에서 받습니다. 값을 채운 뒤 `npm run db:migrate`로 표를 만듭니다.
 
+`CRON_SECRET`은 직접 만든 16자 이상의 무작위 문자열입니다. 정리 작업 주소를 아무나 부르지 못하게 막는 값입니다.
+
+## 정리 작업
+
+보관 기한이 지난 캘린더와 엽서는 `/api/cron/cleanup`이 지웁니다. Vercel에 배포하면 `vercel.json`의 예약에 따라 하루에 한 번 실행됩니다(UTC 19시, 한국 시간 새벽 4시에서 한 시간 안). Vercel 프로젝트의 환경 변수에 `CRON_SECRET`을 넣어야 동작합니다.
+
+로컬에서는 이렇게 부릅니다.
+
+```bash
+curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/cleanup
+```
+
 ## 구성
 
 | 역할 | 사용하는 것 |
@@ -53,17 +65,22 @@ cp .env.example .env.local
 ├── public/themes/           테마별 일러스트와 질감 이미지
 └── src/
     ├── app/
+    │   ├── page.tsx         첫 화면
     │   ├── create/          만들기
     │   ├── c/[viewId]/      받는 사람 화면
     │   ├── edit/[editId]/   수정 화면
-    │   └── api/             저장, 잠금 확인
+    │   ├── actions.ts       저장, 사진 올리기, 지우기 (서버 함수)
+    │   └── api/cron/        정리 작업
     ├── components/
-    │   ├── calendar/        우표 칸, 마지막 선물
-    │   ├── postcard/        엽서 앞뒷면
-    │   ├── player/          노래 카드
-    │   └── editor/          작성 화면
+    │   ├── home/            첫 화면의 그림, 이 기기에서 만든 것
+    │   ├── editor/          만들기 흐름, 편집 캘린더, 엽서 쓰기
+    │   ├── viewer/          받는 사람 캘린더, 봉투와 엽서
+    │   ├── calendar/        캘린더 머리말, 칸 격자, 마지막 선물 띠
+    │   ├── postcard/        엽서, 마지막 선물, 봉투
+    │   ├── player/          30초 미리듣기 재생
+    │   └── ui/              단추, 창, 아이콘
     ├── themes/              테마별 색, 글꼴, 칸 모양
-    ├── lib/                 DB 연결, 저장소 연결, 날짜 계산, 링크 생성
+    ├── lib/                 DB 연결, 저장소 연결, 날짜 계산, 칸 배치, 노래 찾기
     └── types/
 ```
 
