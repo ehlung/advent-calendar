@@ -95,7 +95,7 @@ export function SheepPlaceholder({ tile: t, text, label, note, pending }: { tile
     >
       {pending ? <PenIcon size={16} /> : <LockIcon size={16} />}
       <div style={{ fontSize: 20, fontWeight: 300, lineHeight: '24px' }}>{text}</div>
-      <div style={{ fontSize: 12, lineHeight: '16px' }}>{note}</div>
+      <div style={{ fontSize: 12, lineHeight: '16px', whiteSpace: 'nowrap' }}>{note}</div>
     </div>
   );
 }

@@ -131,7 +131,7 @@ export function XmasPlaceholder({ tile: t, day, label, text, pending }: { tile: 
     >
       {pending ? <PenIcon size={18} /> : <LockIcon size={18} />}
       <div style={{ fontFamily: FONT.elite, fontSize: 22, lineHeight: '24px' }}>{day}</div>
-      <div style={{ fontSize: 12, lineHeight: '16px' }}>{text}</div>
+      <div style={{ fontSize: 12, lineHeight: '16px', whiteSpace: 'nowrap' }}>{text}</div>
     </div>
   );
 }
