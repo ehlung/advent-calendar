@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
-import { H1, PaperPage, primary } from '@/components/ui/shell';
+import { H1, Lines, PaperPage, primary } from '@/components/ui/shell';
 import { ViewCalendar } from '@/components/viewer/ViewCalendar';
 import { ViewSingle } from '@/components/viewer/ViewSingle';
 import { loadView } from '@/lib/mails';
@@ -27,7 +27,7 @@ async function Body({ params }: Props) {
       <PaperPage>
         <div style={{ height: 44, flexShrink: 0 }} />
         <H1>엽서를 찾을 수 없어요</H1>
-        <p className="keep" style={{ margin: 0, fontSize: 14, lineHeight: '22px', color: UI.christmas.sub }}>링크가 맞는지 확인해 주세요. 보관 기간이 지났거나 보낸 사람이 지운 것일 수도 있어요.</p>
+        <p className="keep" style={{ margin: 0, fontSize: 14, lineHeight: '22px', color: UI.christmas.sub }}><Lines>링크가 맞는지 확인해 주세요. 보관 기간이 지났거나 보낸 사람이 지운 것일 수도 있어요.</Lines></p>
         <div className="spacer" />
         <Link href="/" style={primary()}>
           첫 화면으로

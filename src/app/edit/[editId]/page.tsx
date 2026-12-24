@@ -4,7 +4,7 @@ import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { EditCalendar } from '@/components/editor/EditCalendar';
 import { EditSingle } from '@/components/editor/EditSingle';
-import { H1, PaperPage, primary } from '@/components/ui/shell';
+import { H1, Lines, PaperPage, primary } from '@/components/ui/shell';
 import { loadEdit } from '@/lib/mails';
 import { UI } from '@/themes/tokens';
 
@@ -22,7 +22,7 @@ async function Body({ params }: Props) {
       <PaperPage>
         <div style={{ height: 44, flexShrink: 0 }} />
         <H1>링크를 찾을 수 없어요</H1>
-        <p className="keep" style={{ margin: 0, fontSize: 14, lineHeight: '22px', color: UI.christmas.sub }}>수정용 링크가 맞는지 확인해 주세요. 보관 기간이 지났거나 지운 것일 수도 있어요.</p>
+        <p className="keep" style={{ margin: 0, fontSize: 14, lineHeight: '22px', color: UI.christmas.sub }}><Lines>수정용 링크가 맞는지 확인해 주세요. 보관 기간이 지났거나 지운 것일 수도 있어요.</Lines></p>
         <div className="spacer" />
         <Link href="/" style={primary()}>
           첫 화면으로

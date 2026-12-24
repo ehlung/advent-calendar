@@ -85,9 +85,9 @@ export function Photos({ photos, slot, ink, style, fit = 'cover' }: { photos: { 
   return (
     <div role={n > 1 ? 'group' : undefined} aria-roledescription={n > 1 ? '슬라이드' : undefined} aria-label={n > 1 ? `사진 ${n}장 가운데 ${i + 1}번째` : undefined} style={{ position: 'relative', overflow: 'hidden', background: slot, ...style }}>
       <div className="track" style={{ display: 'flex', width: `${n * 100}%`, height: '100%', transform: `translateX(${(-i * 100) / n}%)` }}>
-        {photos.map((p) => (
+        {photos.map((p, k) => (
           // eslint-disable-next-line @next/next/no-img-element -- 사진은 저장소에서 바로 내려온다. 브라우저가 이미 줄여서 올린 파일이다.
-          <img key={p.url} src={p.url} alt="" draggable={false} style={{ width: `${100 / n}%`, height: '100%', flexShrink: 0, objectFit: fit }} />
+          <img key={p.url} src={p.url} alt="" draggable={false} decoding="async" fetchPriority={k === i ? 'high' : 'low'} style={{ width: `${100 / n}%`, height: '100%', flexShrink: 0, objectFit: fit }} />
         ))}
       </div>
       {n > 1 && (
@@ -228,7 +228,7 @@ function Credit({ theme, card, column }: { theme: Theme; card: CardView; column?
 function Letter({ theme, text, size, lineHeight }: { theme: Theme; text: string; size: number; lineHeight: number }) {
   return (
     <div className={`scroll-${theme}`} tabIndex={0} style={{ flex: '1 1 0', minHeight: 0, overflowY: 'auto', paddingRight: 12 }}>
-      <p style={{ margin: 0, fontSize: size, fontWeight: theme === 'christmas' ? undefined : 500, lineHeight: `${lineHeight}px`, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{text}</p>
+      <p className="user-text" style={{ margin: 0, fontSize: size, fontWeight: theme === 'christmas' ? undefined : 500, lineHeight: `${lineHeight}px`, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{text}</p>
     </div>
   );
 }

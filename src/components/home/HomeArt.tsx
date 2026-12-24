@@ -1,4 +1,5 @@
-// 첫 화면의 그림: 우표 몇 장과 빨간 봉투. 화면 너비에 따라 세 가지 배치 가운데 하나만 보인다(globals.css).
+// 첫 화면의 그림: 우표 몇 장과 빨간 봉투. 화면 너비에 따라 세 가지 배치 가운데 하나만 보이고(globals.css), 남는 자리에 맞게 줄어든다.
+import { FitBox } from '@/components/postcard/Fit';
 import type { Tile } from '@/lib/layout';
 import { XmasStamp } from '@/themes/christmas/Stamp';
 
@@ -7,11 +8,12 @@ const tile = (r: number, c: number, w: number, h: number, uw: number, uh: number
 /** [줄, 열, 가로 칸, 세로 칸, 우표 종류, 날짜] */
 type Spec = [number, number, number, number, number, number];
 
-const ARTS: { name: string; cols: number; uw: number; uh: number; width: number; stamps: Spec[]; envelope: [number, number, number] }[] = [
-  { name: 'art-phone', cols: 4, uw: 70, uh: 150, width: 310, stamps: [[0, 0, 2, 2, 0, 14], [0, 2, 1, 1, 2, 15], [0, 3, 1, 1, 5, 16]], envelope: [2, 3, 146] },
+const ARTS: { name: string; cols: number; rows: number; uw: number; uh: number; width: number; stamps: Spec[]; envelope: [number, number, number] }[] = [
+  { name: 'art-phone', cols: 4, rows: 2, uw: 70, uh: 150, width: 310, stamps: [[0, 0, 2, 2, 0, 14], [0, 2, 1, 1, 2, 15], [0, 3, 1, 1, 5, 16]], envelope: [2, 3, 146] },
   {
     name: 'art-tablet',
     cols: 6,
+    rows: 3,
     uw: 100,
     uh: 200,
     width: 650,
@@ -21,6 +23,7 @@ const ARTS: { name: string; cols: number; uw: number; uh: number; width: number;
   {
     name: 'art-desktop',
     cols: 5,
+    rows: 3,
     uw: 100,
     uh: 190,
     width: 540,
@@ -45,14 +48,16 @@ export function HomeArt() {
   return (
     <>
       {ARTS.map((a) => (
-        <div key={a.name} className={a.name} style={{ width: a.width, flexShrink: 0, display: 'grid', gridTemplateColumns: `repeat(${a.cols}, minmax(0, 1fr))`, gridAutoRows: a.uh, gap: 10 }}>
-          {a.stamps.map(([r, c, w, h, skin, day]) => (
-            <XmasStamp key={day} tile={tile(r, c, w, h, a.uw, a.uh)} index={skin} day={day} mon="DEC" />
-          ))}
-          <div style={{ gridArea: `${a.envelope[0]} / ${a.envelope[1]} / span 1 / span 2`, display: 'flex', alignItems: 'center', justifyContent: 'center', filter: 'drop-shadow(0 2px 3px rgba(40,0,0,.45))' }}>
-            <RedEnvelope width={a.envelope[2]} />
+        <FitBox key={a.name} className={a.name} w={a.width} h={a.rows * a.uh + (a.rows - 1) * 10}>
+          <div style={{ width: a.width, display: 'grid', gridTemplateColumns: `repeat(${a.cols}, minmax(0, 1fr))`, gridAutoRows: a.uh, gap: 10 }}>
+            {a.stamps.map(([r, c, w, h, skin, day]) => (
+              <XmasStamp key={day} tile={tile(r, c, w, h, a.uw, a.uh)} index={skin} day={day} mon="DEC" />
+            ))}
+            <div style={{ gridArea: `${a.envelope[0]} / ${a.envelope[1]} / span 1 / span 2`, display: 'flex', alignItems: 'center', justifyContent: 'center', filter: 'drop-shadow(0 2px 3px rgba(40,0,0,.45))' }}>
+              <RedEnvelope width={a.envelope[2]} />
+            </div>
           </div>
-        </div>
+        </FitBox>
       ))}
     </>
   );

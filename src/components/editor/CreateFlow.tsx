@@ -11,7 +11,7 @@ import { DraftCard } from '@/components/editor/Preview';
 import { RedEnvelope } from '@/components/home/HomeArt';
 import { BackIcon, CheckIcon, PeopleIcon } from '@/components/ui/icons';
 import { KeepNote, LinkRow, LostWarning, Topbar, useOrigin } from '@/components/ui/paper';
-import { H1, PaperPage, disabled, fieldStyle, labelStyle, primary, secondary } from '@/components/ui/shell';
+import { H1, Lines, PaperPage, disabled, fieldStyle, labelStyle, primary, secondary } from '@/components/ui/shell';
 import { addDays, addYears, dayCount, diffDays, formatFull, isDateString, todayIn } from '@/lib/dates';
 import { saveMine } from '@/lib/mine';
 import { LIMITS } from '@/lib/text';
@@ -115,7 +115,7 @@ function ThemeArt({ theme, kind }: { theme: Theme; kind: MailKind }) {
 function ThemeCard({ theme, kind, on, onPick, name, desc }: { theme: Theme; kind: MailKind; on: boolean; onPick: () => void; name: string; desc: string }) {
   return (
     <button type="button" role="radio" aria-checked={on} onClick={onPick} style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%', padding: on ? 9.5 : 10, border: on ? `2px solid ${U.accent}` : `1.5px solid ${U.ink}`, borderRadius: 10, background: U.field, color: U.ink, textAlign: 'left' }}>
-      <span aria-hidden="true" style={{ display: 'block', width: '100%', height: 120, padding: '20px 8px', overflow: 'hidden', ...(theme === 'christmas' ? CALENDAR_BG.christmas : { background: '#8E1719' }) }}>
+      <span aria-hidden="true" className="theme-art" style={{ display: 'block', width: '100%', overflow: 'hidden', ...(theme === 'christmas' ? CALENDAR_BG.christmas : { background: '#8E1719' }) }}>
         <ThemeArt theme={theme} kind={kind} />
       </span>
       <span style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '0 4px 2px' }}>
@@ -173,7 +173,7 @@ function Flow({ initialKind }: { initialKind: MailKind }) {
           <Topbar step={3} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <H1>링크가 나왔어요</H1>
-            <p className="keep" style={{ margin: 0, fontSize: 14, lineHeight: '22px', color: U.sub }}>캘린더는 아직 비어 있어요. 지금 다 채우지 않아도 돼요. 수정용 링크로 다시 들어오면 언제든 이어서 채울 수 있어요.</p>
+            <p className="keep" style={{ margin: 0, fontSize: 14, lineHeight: '22px', color: U.sub }}><Lines>캘린더는 아직 비어 있어요. 지금 다 채우지 않아도 돼요. 수정용 링크로 다시 들어오면 언제든 이어서 채울 수 있어요.</Lines></p>
           </div>
           <LinkRow boxed label="수정용 링크" who="나만 보관" url={`${origin}/edit/${made.editId}`} main />
           <LinkRow boxed label="전달 링크" who="받는 사람에게" url={`${origin}/c/${made.viewId}`} />
@@ -197,7 +197,7 @@ function Flow({ initialKind }: { initialKind: MailKind }) {
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <H1 ui={ui}>엽서가 준비됐어요</H1>
-          <p className="keep" style={{ margin: 0, fontSize: 14, lineHeight: '22px', color: ui.sub }}>전달 링크를 받는 사람에게 보내요. 링크 하나를 여러 사람에게 보내도 돼요. 받는 사람마다 자기 화면에서 봉투를 따로 열어요.</p>
+          <p className="keep" style={{ margin: 0, fontSize: 14, lineHeight: '22px', color: ui.sub }}><Lines>전달 링크를 받는 사람에게 보내요. 링크 하나를 여러 사람에게 보내도 돼요. 받는 사람마다 자기 화면에서 봉투를 따로 열어요.</Lines></p>
         </div>
         <LinkRow ui={ui} boxed main label="전달 링크" who="받는 사람에게" url={`${origin}/c/${made.viewId}`} />
         <LinkRow ui={ui} boxed label="수정용 링크" who="나만 보관" url={`${origin}/edit/${made.editId}`} />
@@ -226,7 +226,7 @@ function Flow({ initialKind }: { initialKind: MailKind }) {
           <Option on={kind === 'single'} onClick={() => setKind('single')} name="엽서 한 장" desc="받는 사람이 봉투를 누르면 바로 열려요" />
         </div>
         {kind === 'calendar' ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="period">
             <h2 style={{ margin: 0, fontSize: 17, lineHeight: '24px', fontWeight: 400 }}>기간</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
@@ -242,7 +242,7 @@ function Flow({ initialKind }: { initialKind: MailKind }) {
                 <input id="end" type="date" value={end} min={start || undefined} onChange={(e) => setEnd(e.target.value)} style={fieldStyle()} />
               </div>
             </div>
-            <p role={period ? 'alert' : undefined} style={{ margin: 0, fontSize: 13, lineHeight: '20px', color: period ? U.accent : U.sub }}>{period || `${days}일 동안 하루에 한 칸씩 열려요. 최대 ${LIMITS.days}일까지 정할 수 있어요.`}</p>
+            <p role={period ? 'alert' : undefined} style={{ margin: 0, fontSize: 13, lineHeight: '20px', color: period ? U.accent : U.sub }}><Lines>{period || `${days}일 동안 하루에 한 칸씩 열려요. 최대 ${LIMITS.days}일까지 정할 수 있어요.`}</Lines></p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <label htmlFor="tz" style={labelStyle()}>
                 기준 시간대
@@ -262,7 +262,7 @@ function Flow({ initialKind }: { initialKind: MailKind }) {
             <PeopleIcon style={{ marginTop: 1 }} />
             <div className="keep" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <div style={{ fontSize: 15, lineHeight: '22px' }}>여러 사람에게 보내도 돼요</div>
-              <div style={{ fontSize: 13, lineHeight: '20px', color: U.sub }}>링크 하나를 여러 명에게 보내면 돼요. 받는 사람마다 자기 화면에서 봉투를 따로 열어요.</div>
+              <div style={{ fontSize: 13, lineHeight: '20px', color: U.sub }}><Lines>링크 하나를 여러 명에게 보내면 돼요. 받는 사람마다 자기 화면에서 봉투를 따로 열어요.</Lines></div>
             </div>
           </div>
         )}

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { ChevronIcon, CloseIcon, EnvelopeIcon, GridIcon } from '@/components/ui/icons';
 import { Dialog, DialogHead } from '@/components/ui/paper';
+import { Lines } from '@/components/ui/shell';
 import { rangeText } from '@/components/calendar/chrome';
 import { formatMonthDay } from '@/lib/dates';
 import { removeMine, useMine, type Mine } from '@/lib/mine';
@@ -74,7 +75,7 @@ export function MineButton() {
       {open && (
         <Dialog label="이 기기에서 만든 것" onClose={() => setOpen(false)} width={480} gap={10}>
           <DialogHead title="이 기기에서 만든 것" onClose={() => setOpen(false)} />
-          <p style={{ margin: '-6px 0 0', fontSize: 14, lineHeight: '22px', color: U.sub }}>누르면 이어서 고칠 수 있어요. 이 브라우저에만 저장돼요.</p>
+          <p style={{ margin: '-6px 0 0', fontSize: 14, lineHeight: '22px', color: U.sub }}><Lines>누르면 이어서 고칠 수 있어요. 이 브라우저에만 저장돼요.</Lines></p>
           <div style={{ minHeight: 0, overflowX: 'hidden', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
             {mine.map((m, i) => (
               <div key={m.editId}>

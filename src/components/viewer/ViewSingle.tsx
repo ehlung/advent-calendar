@@ -73,7 +73,7 @@ export function ViewSingle({ data }: { data: Data }) {
       </>
     );
   } else if (device === 'tablet') {
-    const fit = fitStage(win.w - 80, win.h - 50 - 22 - 28 - 12, 580, 1.38);
+    const fit = fitStage(win.w - 80, win.h - 50 - 22 - 28 - 12, 580, 1.38, 0.5);
     cardLayer = (
       <div style={{ minHeight: '100%', padding: '50px 40px 12px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', gap: 22 }}>
         <Scaled w={350} h={fit.h} scale={fit.scale}>
@@ -99,7 +99,8 @@ export function ViewSingle({ data }: { data: Data }) {
 
   return (
     <div style={root}>
-      <div className={`cardlayer ${cls}`} style={{ position: 'absolute', inset: 0, overflowX: 'hidden', overflowY: 'auto' }}>
+      {/* 컴퓨터 무대는 아래쪽 빈 여백이 화면 밖으로 조금 나가게 놓는다. 스크롤되지 않게 잘라 낸다. */}
+      <div className={`cardlayer ${cls}`} style={{ position: 'absolute', inset: 0, overflowX: 'hidden', overflowY: device === 'desktop' ? 'hidden' : 'auto' }}>
         {cardLayer}
       </div>
       <div className={`scene ${cls}`} style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>

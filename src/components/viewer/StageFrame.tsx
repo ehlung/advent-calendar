@@ -6,6 +6,7 @@ import { useEffect, type ReactNode } from 'react';
 import { Scaled, fitStage } from '@/components/postcard/Fit';
 import { BackIcon, CloseIcon } from '@/components/ui/icons';
 import { deviceOf } from '@/lib/layout';
+import { useScrollLock } from '@/lib/useScrollLock';
 import type { WindowSize } from '@/lib/useWindowSize';
 import { CARD_BG, FONT, VIEW } from '@/themes/tokens';
 import type { Theme } from '@/types/mail';
@@ -27,6 +28,7 @@ export function StageFrame({ theme, win, onClose, label, minH, desk, children }:
   const device = deviceOf(win.w);
   const v = VIEW[theme];
 
+  useScrollLock();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -65,7 +67,7 @@ export function StageFrame({ theme, win, onClose, label, minH, desk, children }:
       </Scaled>
     );
   } else {
-    const fit = fitStage(win.w - 80, win.h - EDGE * 2, minH, device === 'tablet' ? 1.33 : 1.2);
+    const fit = fitStage(win.w - 80, win.h - EDGE * 2, minH, device === 'tablet' ? 1.33 : 1.2, 0.5);
     stage = (
       <div style={{ padding: `${EDGE}px 40px` }}>
         <Scaled w={350} h={fit.h} scale={fit.scale}>

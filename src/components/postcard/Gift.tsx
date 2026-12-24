@@ -2,7 +2,9 @@
 
 // 마지막 선물. 엽서와 달리 LP판, 제목, 노래가 없고 사진과 편지만 담는다.
 // 크리스마스는 세로로 긴 티켓, 붉은 양은 금색 테두리를 두른 붉은 카드다.
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { useScrollLock } from '@/lib/useScrollLock';
 import { CloseIcon, SearchIcon } from '@/components/ui/icons';
 import { FONT } from '@/themes/tokens';
 import type { Theme } from '@/types/mail';
@@ -29,16 +31,36 @@ function Linked({ text, color }: { text: string; color: string }) {
   );
 }
 
+/**
+ * 사진을 화면 전체로 크게 본다. 선물은 배율을 바꿔 그리는 무대 안에 있어서, 그 안에 두면 창이 무대 크기에 갇힌다.
+ * 그래서 body 바로 아래에 따로 그린다. 닫기 단추, Esc, 사진 바깥을 누르는 것으로 돌아간다.
+ */
 function Lightbox({ photos, onClose }: { photos: { url: string }[]; onClose: () => void }) {
-  return (
-    <div role="dialog" aria-modal="true" aria-label="사진 크게 보기" style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(10,4,4,.94)', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '8px 12px' }}>
-        <button type="button" onClick={onClose} aria-label="닫기" autoFocus style={{ width: 44, height: 44, padding: 0, border: 'none', background: 'none', color: '#FBF3E1', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <CloseIcon size={24} />
+  useScrollLock();
+  useEffect(() => {
+    // 선물 화면도 Esc로 닫히므로, 여기서 먼저 받아 사진 창만 닫는다
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopImmediatePropagation();
+      onClose();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onClose]);
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label="사진 크게 보기" style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(10,4,4,.94)', color: '#FBF3E1', fontFamily: FONT.dodum, display: 'flex', flexDirection: 'column' }}>
+      <button type="button" onClick={onClose} aria-label="사진 창 닫기" tabIndex={-1} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', padding: 0, border: 'none', background: 'none' }} />
+      <div style={{ position: 'relative', display: 'flex', justifyContent: 'flex-end', height: 60, flexShrink: 0, padding: '8px 20px', pointerEvents: 'none' }}>
+        <button type="button" onClick={onClose} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, height: 44, padding: '0 4px', border: 'none', background: 'none', color: 'inherit', fontSize: 15, pointerEvents: 'auto' }}>
+          닫기
+          <CloseIcon size={18} />
         </button>
       </div>
-      <Photos photos={photos} slot="transparent" ink="#FBF3E1" fit="contain" style={{ flex: '1 1 0', minHeight: 0, margin: '0 12px 24px' }} />
-    </div>
+      <div style={{ position: 'relative', flex: '1 1 0', minHeight: 0, margin: '0 20px 28px', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+        <Photos photos={photos} slot="transparent" ink="#FBF3E1" fit="contain" style={{ width: '100%', maxWidth: 1100, height: '100%', pointerEvents: 'auto' }} />
+      </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -63,7 +85,7 @@ function Body({ theme, gift, short, base, look }: { theme: Theme; gift: GiftView
       {hasPhoto && <GiftPhoto photos={gift.photos} height={hasLetter ? Math.max(150, Math.round(base - short * 0.6)) : null} {...look} onZoom={() => setZoom(true)} />}
       {hasLetter && (
         <div className={`scroll-${theme}`} tabIndex={0} style={{ flex: '1 1 0', minHeight: 0, overflowY: 'auto', paddingRight: 12 }}>
-          <p style={{ margin: 0, fontSize: 15, fontWeight: theme === 'christmas' ? undefined : 500, lineHeight: theme === 'christmas' ? '26px' : '27px', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+          <p className="user-text" style={{ margin: 0, fontSize: 15, fontWeight: theme === 'christmas' ? undefined : 500, lineHeight: theme === 'christmas' ? '26px' : '27px', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
             <Linked text={gift.letter} color={look.link} />
           </p>
         </div>

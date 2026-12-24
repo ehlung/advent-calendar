@@ -3,6 +3,8 @@
 // 만드는 사람 화면이 함께 쓰는 틀: 종이 바탕, 단추, 진행 표시, 링크 상자, 창.
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { BackIcon, CheckIcon, ClockIcon, CloseIcon, WarnIcon } from '@/components/ui/icons';
+import { Lines } from '@/components/ui/shell';
+import { useScrollLock } from '@/lib/useScrollLock';
 import { FONT, UI, type Ui } from '@/themes/tokens';
 
 
@@ -89,7 +91,9 @@ export function LostWarning({ ui = BASE }: { ui?: Ui }) {
   return (
     <div className="keep" style={{ padding: '12px 14px', borderRadius: 8, background: ui.note, display: 'flex', gap: 10, fontSize: 14, lineHeight: '22px' }}>
       <WarnIcon style={{ marginTop: 1 }} />
-      <span>수정용 링크를 잃어버리면 다시 고칠 수 없어요. 나만 보는 곳에 저장해 두세요.</span>
+      <span>
+        <Lines>수정용 링크를 잃어버리면 다시 고칠 수 없어요. 나만 보는 곳에 저장해 두세요.</Lines>
+      </span>
     </div>
   );
 }
@@ -100,7 +104,9 @@ export function KeepNote({ ui = BASE, until }: { ui?: Ui; until: string }) {
     <div className="keep" style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, lineHeight: '20px', color: ui.sub }}>
       <div style={{ display: 'flex', gap: 8 }}>
         <CheckIcon size={16} width={2} style={{ marginTop: 2 }} />
-        <span>이 브라우저에도 저장해 뒀어요. 첫 화면의 &quot;이 기기에서 만든 것&quot;에서 다시 열 수 있어요.</span>
+        <span>
+          <Lines>{'이 브라우저에도 저장해 뒀어요. 첫 화면의 "이 기기에서 만든 것"에서 다시 열 수 있어요.'}</Lines>
+        </span>
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
         <ClockIcon style={{ marginTop: 2 }} />
@@ -112,17 +118,13 @@ export function KeepNote({ ui = BASE, until }: { ui?: Ui; until: string }) {
 
 /** 폰에서는 아래 시트, 넓은 화면에서는 가운데 창. 바깥을 누르거나 Esc를 누르면 닫힌다 */
 export function Dialog({ ui = BASE, label, onClose, alert, width, gap = 14, children }: { ui?: Ui; label: string; onClose: () => void; alert?: boolean; width?: number; gap?: number; children: ReactNode }) {
+  useScrollLock();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    const before = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = before;
-    };
+    return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 40, fontFamily: FONT.dodum, fontSize: 15, lineHeight: '22px', color: ui.ink }}>

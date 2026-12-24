@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { HomeArt } from '@/components/home/HomeArt';
 import { MineButton } from '@/components/home/MineButton';
-import { PaperPage, primary, secondary } from '@/components/ui/shell';
+import { Lines, PaperPage, primary, secondary } from '@/components/ui/shell';
 import { CALENDAR_BG, FONT, UI } from '@/themes/tokens';
 
 const U = UI.christmas;
@@ -39,7 +39,7 @@ export default function HomePage() {
                 </Link>
               </div>
               <p className="home-note" style={{ color: U.sub }}>
-                가입은 필요 없어요. 받는 사람도 링크만 열면 돼요.
+                <Lines>가입은 필요 없어요. 받는 사람도 링크만 열면 돼요.</Lines>
               </p>
             </div>
           </div>

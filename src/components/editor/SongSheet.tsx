@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckIcon, PauseIcon, PlayIcon, SearchIcon } from '@/components/ui/icons';
 import { Dialog, DialogHead } from '@/components/ui/paper';
-import { fieldStyle, primary, disabled } from '@/components/ui/shell';
+import { Lines, fieldStyle, primary, disabled } from '@/components/ui/shell';
 import { searchSongs } from '@/lib/songs';
 import type { Ui } from '@/themes/tokens';
 import type { Song } from '@/types/mail';
@@ -107,11 +107,11 @@ export function SongSheet({ ui, current, onPick, onClose }: { ui: Ui; current: S
           );
         })}
         {songs.length === 0 && state !== 'error' && (
-          <p style={{ margin: 0, padding: '22px 0', textAlign: 'center', fontSize: 14, lineHeight: '22px', color: ui.sub }}>{state === 'loading' ? '찾는 중이에요.' : state === 'empty' ? '찾은 노래가 없어요. 다른 말로 찾아 보세요.' : '제목이나 가수 이름을 적으면 찾아 드려요. 한글로 찾아도 제목은 영어로 나올 수 있어요.'}</p>
+          <p style={{ margin: 0, padding: '22px 0', textAlign: 'center', fontSize: 14, lineHeight: '22px', color: ui.sub }}><Lines>{state === 'loading' ? '찾는 중이에요.' : state === 'empty' ? '찾은 노래가 없어요. 다른 말로 찾아 보세요.' : '제목이나 가수 이름을 적으면 찾아 드려요. 한글로 찾아도 제목은 영어로 나올 수 있어요.'}</Lines></p>
         )}
-        {state === 'error' && <p role="alert" style={{ margin: 0, padding: '22px 0', textAlign: 'center', fontSize: 14, lineHeight: '22px', color: ui.accent }}>노래를 찾지 못했어요. 조금 뒤에 다시 찾아 주세요.</p>}
+        {state === 'error' && <p role="alert" style={{ margin: 0, padding: '22px 0', textAlign: 'center', fontSize: 14, lineHeight: '22px', color: ui.accent }}><Lines>노래를 찾지 못했어요. 조금 뒤에 다시 찾아 주세요.</Lines></p>}
       </div>
-      <p style={{ margin: 0, flexShrink: 0, fontSize: 13, lineHeight: '20px', color: ui.sub }}>고른 노래는 30초 미리듣기로 재생돼요. 들리는 구간은 정해져 있어서 바꿀 수 없어요.</p>
+      <p style={{ margin: 0, flexShrink: 0, fontSize: 13, lineHeight: '20px', color: ui.sub }}><Lines>고른 노래는 30초 미리듣기로 재생돼요. 들리는 구간은 정해져 있어서 바꿀 수 없어요.</Lines></p>
       <button type="button" disabled={!picked} onClick={() => picked && onPick(picked)} style={{ ...primary(ui), ...(picked ? null : disabled) }}>
         이 노래로
       </button>

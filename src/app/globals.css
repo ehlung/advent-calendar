@@ -16,6 +16,26 @@ body {
   line-height: 22px;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+  /* 줄 바꿈 기준 (docs/03-디자인.md의 "줄 바꿈"): 낱말 중간에서 끊지 않고, 여러 줄이면 줄 길이를 비슷하게 맞춘다. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+/* 안내 문구의 문장 하나. 한 줄에 다 들어가지 않으면 문장 사이에서 먼저 줄이 바뀐다. src/components/ui/shell.tsx의 Lines가 쓴다. */
+.line {
+  display: inline-block;
+  max-width: 100%;
+}
+
+/* 사람이 쓴 편지와 입력 칸은 쓴 대로 흐르게 둔다. 마지막 줄에 낱말 하나만 남는 것만 피한다. */
+.user-text {
+  text-wrap: pretty;
+}
+input,
+textarea,
+select {
+  text-wrap: wrap;
 }
 
 button {
@@ -29,6 +49,16 @@ button:disabled {
 :focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
+}
+
+/* 입력 칸은 깜빡이는 커서가 있으므로 테두리 밖에 선을 하나 더 긋지 않는다. */
+input:focus,
+input:focus-visible,
+textarea:focus,
+textarea:focus-visible,
+select:focus,
+select:focus-visible {
+  outline: none;
 }
 
 /* 낱말 중간에서 줄이 바뀌지 않게 한다. 안내문과 경고문에 쓴다. */
@@ -262,12 +292,12 @@ button:disabled {
   font-size: 16px;
   line-height: 26px;
 }
+/* 그림 칸은 글과 단추를 놓고 남는 높이를 쓴다. 높이를 정해 두면 화면이 그만큼 길어져 스크롤이 생긴다. 그림은 FitBox가 칸에 맞게 줄인다. */
 .home-art {
   order: 2;
-  flex: 1 0 350px;
+  flex: 1 1 0;
+  min-height: 220px;
   display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
 }
 .home-actions {
@@ -289,7 +319,7 @@ button:disabled {
 }
 .art-tablet,
 .art-desktop {
-  display: none !important;
+  display: none;
 }
 .home-brand {
   font-size: 14px;
@@ -313,8 +343,32 @@ button:disabled {
 .editor-preview {
   display: none;
 }
+.editor-fields {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.photo-tile {
+  height: 110px;
+}
+.letter-box {
+  min-height: 120px;
+}
 .pair {
   display: contents;
+}
+
+/* 만들기 화면의 테마 그림과 기간 묶음 */
+.theme-art {
+  height: 120px;
+  padding: 20px 8px;
+}
+.period {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 @media (min-width: 700px) {
@@ -337,7 +391,7 @@ button:disabled {
     line-height: 30px;
   }
   .home-art {
-    flex-basis: 660px;
+    min-height: 240px;
   }
   .home-buttons {
     display: grid;
@@ -353,10 +407,10 @@ button:disabled {
     font-size: 16px;
   }
   .art-phone {
-    display: none !important;
+    display: none;
   }
   .art-tablet {
-    display: grid !important;
+    display: block;
   }
   .editor-main {
     flex-direction: row;
@@ -373,9 +427,51 @@ button:disabled {
     flex-direction: column;
     gap: 8px;
   }
+  /* 아이패드와 컴퓨터는 쓰기 화면을 스크롤 없이 한 화면에 담는다. 편지 칸이 남는 높이를 쓰고, 모자라면 여기까지 줄어든다. */
+  .letter-box {
+    min-height: 72px;
+  }
+  /* 뒤 화면이 스크롤되지 않는 화면이라, 끝에서 더 당겨도 화면이 따라 움직이지 않게 한다. */
+  html {
+    overscroll-behavior: none;
+  }
 }
 
-@media (min-width: 1100px) {
+/* 높이가 낮은 노트북: 틈과 그림을 줄여 한 화면에 담는다 */
+@media (min-width: 700px) and (max-height: 720px) {
+  .paper-body {
+    gap: 14px;
+    padding-top: 8px;
+    padding-bottom: 16px;
+  }
+  .theme-art {
+    height: 88px;
+    padding: 4px 8px;
+  }
+  .period {
+    gap: 8px;
+  }
+  .paper-body.home {
+    padding-bottom: 20px;
+  }
+}
+
+/* 높이가 낮은 노트북과 가로로 든 아이패드 */
+@media (min-width: 700px) and (max-height: 800px) {
+  .photo-tile {
+    height: 88px;
+  }
+  .editor-fields {
+    gap: 12px;
+  }
+  .paper-body.wide,
+  .editor-form {
+    gap: 16px;
+  }
+}
+
+/* 컴퓨터, 그리고 가로로 든 아이패드처럼 넓고 낮은 화면. 낮은 화면에서 세로로 쌓으면 한 화면에 담기지 않는다. */
+@media (min-width: 1100px), (min-width: 900px) and (max-height: 860px) {
   .paper-body.wide {
     padding: 12px 45px 24px;
   }
@@ -385,7 +481,7 @@ button:disabled {
   }
   .home-main {
     flex: 1 1 auto;
-    min-height: 640px;
+    min-height: 0;
     display: flex;
     gap: 56px;
   }
@@ -408,6 +504,7 @@ button:disabled {
   .home-art {
     flex: 1 1 0;
     min-width: 0;
+    min-height: 280px;
   }
   .home-actions {
     width: 360px;
@@ -423,10 +520,10 @@ button:disabled {
     line-height: 20px;
   }
   .art-tablet {
-    display: none !important;
+    display: none;
   }
   .art-desktop {
-    display: grid !important;
+    display: block;
   }
   .editor-main {
     gap: 48px;

@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Fit, PreviewOverlay } from '@/components/editor/Preview';
 import { SongSheet } from '@/components/editor/SongSheet';
 import { BackIcon, CloseIcon, PlusIcon } from '@/components/ui/icons';
-import { PaperPage, disabled, fieldStyle, labelStyle, primary, secondary } from '@/components/ui/shell';
+import { Lines, PaperPage, disabled, fieldStyle, labelStyle, primary, secondary } from '@/components/ui/shell';
 import { CANNOT_OPEN, prepare, uploadDrafts, type DraftPhoto } from '@/lib/photos';
 import { LIMITS, clampChars, countChars } from '@/lib/text';
 import { CARD_BG, FONT, UI } from '@/themes/tokens';
@@ -150,9 +150,9 @@ export function CardEditor({ theme, mode, editId, initial, defaultDate, header, 
       {header(leave)}
       <div className="editor-main">
         <div className="editor-form">
-          <div style={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="editor-fields">
             {gift ? (
-              <div className="keep" style={{ flexShrink: 0, padding: '10px 14px', borderRadius: 8, background: ui.note, fontSize: 14, lineHeight: '22px' }}>비워 두면 받는 사람에게 마지막 선물이 보이지 않아요. 나중에 채워도 바로 반영돼요.</div>
+              <div className="keep" style={{ flexShrink: 0, padding: '10px 14px', borderRadius: 8, background: ui.note, fontSize: 14, lineHeight: '22px' }}><Lines>비워 두면 받는 사람에게 마지막 선물이 보이지 않아요. 나중에 채워도 바로 반영돼요.</Lines></div>
             ) : single ? (
               <div className="pair">
                 {titleField}
@@ -171,7 +171,7 @@ export function CardEditor({ theme, mode, editId, initial, defaultDate, header, 
               <div style={labelStyle(ui)}>{gift ? '사진 (3장까지)' : '사진 (1~3장)'}</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
                 {draft.photos.map((p, i) => (
-                  <div key={p.id} style={{ position: 'relative', height: 110, background: ui.slot }}>
+                  <div key={p.id} className="photo-tile" style={{ position: 'relative', background: ui.slot }}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- 방금 고른 사진이거나 저장소의 사진이다 */}
                     <img src={p.url} alt={`사진 ${i + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     <button type="button" onClick={() => change({ photos: draft.photos.filter((x) => x.id !== p.id) })} aria-label={`사진 ${i + 1} 빼기`} style={{ position: 'absolute', top: -10, right: -10, width: 44, height: 44, padding: 0, border: 'none', background: 'none', color: ui.paper, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -182,7 +182,7 @@ export function CardEditor({ theme, mode, editId, initial, defaultDate, header, 
                   </div>
                 ))}
                 {draft.photos.length < LIMITS.photos && (
-                  <button type="button" onClick={() => fileRef.current?.click()} disabled={busy} aria-label="사진 추가" style={{ height: 110, padding: 0, border: `1.5px dashed ${ui.ink}`, borderRadius: 0, background: 'none', color: ui.ink, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <button type="button" onClick={() => fileRef.current?.click()} disabled={busy} aria-label="사진 추가" className="photo-tile" style={{ padding: 0, border: `1.5px dashed ${ui.ink}`, borderRadius: 0, background: 'none', color: ui.ink, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <PlusIcon />
                   </button>
                 )}
@@ -198,8 +198,8 @@ export function CardEditor({ theme, mode, editId, initial, defaultDate, header, 
                 </label>
                 {counter(draft.letter, letterMax)}
               </div>
-              <textarea id={`${id}-letter`} placeholder="편지를 써요" value={draft.letter} onChange={(e) => change({ letter: clampChars(e.target.value, letterMax) })} style={{ flexGrow: 1, minHeight: 120, padding: '12px 14px', border: `1.5px solid ${ui.ink}`, borderRadius: 8, background: ui.field, color: ui.ink, fontSize: 15, lineHeight: '24px', resize: 'none' }} />
-              {gift && <p className="keep" style={{ margin: 0, fontSize: 13, lineHeight: '20px', color: ui.sub }}>링크는 편지에 주소 그대로 적어요. 받는 사람 화면에서 누를 수 있는 링크가 돼요.</p>}
+              <textarea id={`${id}-letter`} placeholder="편지를 써요" value={draft.letter} onChange={(e) => change({ letter: clampChars(e.target.value, letterMax) })} className="letter-box" style={{ flexGrow: 1, padding: '12px 14px', border: `1.5px solid ${ui.ink}`, borderRadius: 8, background: ui.field, color: ui.ink, fontSize: 15, lineHeight: '24px', resize: 'none' }} />
+              {gift && <p className="keep" style={{ margin: 0, fontSize: 13, lineHeight: '20px', color: ui.sub }}><Lines>링크는 편지에 주소 그대로 적어요. 받는 사람 화면에서 누를 수 있는 링크가 돼요.</Lines></p>}
             </div>
 
             {!gift && (
@@ -245,7 +245,7 @@ export function CardEditor({ theme, mode, editId, initial, defaultDate, header, 
 
         <div className="editor-preview">
           <div style={labelStyle(ui)}>받는 사람 폰에서 보이는 모습</div>
-          <div aria-hidden="true" style={{ flexGrow: 1, minHeight: 0, padding: 16, borderRadius: 12, ...CARD_BG[theme], display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', pointerEvents: 'none' }}>
+          <div aria-hidden="true" style={{ flexGrow: 1, minHeight: 0, padding: 16, borderRadius: 12, ...CARD_BG[theme], display: 'flex', overflow: 'hidden', pointerEvents: 'none' }}>
             <Fit>{preview(draft)}</Fit>
           </div>
         </div>
