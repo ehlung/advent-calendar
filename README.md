@@ -21,6 +21,8 @@ npm run dev
 | `npm run build` | 배포용 빌드 |
 | `npm start` | 빌드한 결과 실행 |
 | `npm run lint` | 코드 검사 |
+| `npm test` | 단위 시험 |
+| `npm run db:migrate` | `db/migrations`의 SQL을 DB에 적용 |
 
 ## 환경 변수
 
@@ -30,7 +32,7 @@ npm run dev
 cp .env.example .env.local
 ```
 
-DB와 사진 저장소를 연결하는 코드가 아직 없어서, 지금은 값을 채우지 않아도 실행됩니다.
+값은 Neon 프로젝트에서 받습니다. 값을 채운 뒤 `npm run db:migrate`로 표를 만듭니다.
 
 ## 구성
 
