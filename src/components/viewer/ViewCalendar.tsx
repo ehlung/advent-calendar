@@ -4,9 +4,9 @@
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { CalendarHead, GiftBand, Grid, MakeLink, Progress, frameOf, giftHeight, headHeight } from '@/components/calendar/chrome';
-import { usePreview } from '@/components/player/usePreview';
+import { startPreview, usePreview } from '@/components/player/usePreview';
 import { GiftStage } from '@/components/postcard/Gift';
-import { CardStage, DeskStage } from '@/components/postcard/Postcard';
+import { CardStage, DeskStage, stageMinH } from '@/components/postcard/Postcard';
 import { BackToEdit, useEditHref } from '@/components/viewer/BackToEdit';
 import { StageFrame } from '@/components/viewer/StageFrame';
 import { cardMeta, era } from '@/lib/cardMeta';
@@ -38,7 +38,7 @@ function OpenedCard({ data, day, win, onClose, onGo }: { data: Data; day: OpenDa
     nav: { onPrev: prev ? () => onGo(prev.index) : undefined, onNext: next ? () => onGo(next.index) : undefined },
   };
   return (
-    <StageFrame theme={data.theme} win={win} onClose={onClose} label={`${formatMonthDay(day.date)} 엽서`} minH={580} desk={<DeskStage {...props} />}>
+    <StageFrame theme={data.theme} win={win} onClose={onClose} label={`${formatMonthDay(day.date)} 엽서`} minH={stageMinH(data.theme, day.card.photos)} desk={<DeskStage {...props} />}>
       {(h) => <CardStage {...props} h={h} />}
     </StageFrame>
   );
@@ -66,7 +66,12 @@ export function ViewCalendar({ data }: { data: Data }) {
     }
   };
   // 이전, 다음으로 넘길 때는 기록을 쌓지 않는다. 뒤로 가면 바로 캘린더가 나온다
-  const go = (index: number) => window.history.replaceState(null, '', `${pathname}?d=${index}`);
+  // 넘기는 순간에 그 엽서의 노래를 시작한다
+  const go = (index: number) => {
+    const next = days.find((d) => d.index === index);
+    if (next && isOpen(next)) startPreview(next.card.song.previewUrl);
+    window.history.replaceState(null, '', `${pathname}?d=${index}`);
+  };
 
   const total = days.length;
   const opened = days.filter(isOpen);
@@ -131,7 +136,11 @@ export function ViewCalendar({ data }: { data: Data }) {
               const dot = `${month}.${day}`;
               if (isOpen(d)) {
                 const today = d.date === data.today;
-                const onClick = () => open(`d=${d.index}`);
+                const onClick = () => {
+                  // 칸을 누르는 순간에 노래를 시작한다
+                  startPreview(d.card.song.previewUrl);
+                  open(`d=${d.index}`);
+                };
                 const onWarm = () => preloadImages(d.card.photos.map((p) => p.url));
                 const label = `${when} 엽서 열기${today ? ' (오늘)' : ''}`;
                 return theme === 'christmas' ? (

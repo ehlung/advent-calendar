@@ -3,10 +3,10 @@
 // 받는 사람이 보는 엽서 한 장. 봉투를 누르면 덮개가 열리고 엽서가 올라온 뒤 엽서 화면으로 바뀐다.
 import { useEffect, useRef, useState } from 'react';
 import { MakeLink } from '@/components/calendar/chrome';
-import { usePreview } from '@/components/player/usePreview';
+import { startPreview, usePreview } from '@/components/player/usePreview';
 import { ENVELOPE, Envelope, EnvelopeDecor } from '@/components/postcard/Envelope';
 import { Scaled, fitStage } from '@/components/postcard/Fit';
-import { CardStage, DeskStage } from '@/components/postcard/Postcard';
+import { CardStage, DeskStage, stageMinH } from '@/components/postcard/Postcard';
 import { BackToEdit, useEditHref } from '@/components/viewer/BackToEdit';
 import { cardMeta } from '@/lib/cardMeta';
 import { todayIn } from '@/lib/dates';
@@ -41,6 +41,8 @@ export function ViewSingle({ data }: { data: Data }) {
 
   const open = () => {
     if (stage !== 'closed') return;
+    // 봉투를 누르는 순간에 노래를 시작한다. 엽서가 나온 뒤에 시작하면 브라우저가 막는다
+    startPreview(card.song.previewUrl);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setStage('card');
       return;
@@ -75,7 +77,7 @@ export function ViewSingle({ data }: { data: Data }) {
       </>
     );
   } else if (device === 'tablet') {
-    const fit = fitStage(win.w - 80, win.h - 50 - 22 - 28 - 12, 580, 1.38, 0.5);
+    const fit = fitStage(win.w - 80, win.h - 50 - 22 - 28 - 12, stageMinH(theme, card.photos), 1.38, 0.5);
     cardLayer = (
       <div style={{ minHeight: '100%', padding: '50px 40px 12px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', gap: 22 }}>
         <Scaled w={350} h={fit.h} scale={fit.scale}>
@@ -85,7 +87,7 @@ export function ViewSingle({ data }: { data: Data }) {
       </div>
     );
   } else {
-    const fit = fitStage(win.w - 40, win.h - 12 - 16 - 8 - 8 - 28 - 12, 580, 1.25);
+    const fit = fitStage(win.w - 40, win.h - 12 - 16 - 8 - 8 - 28 - 12, stageMinH(theme, card.photos), 1.25);
     cardLayer = (
       <div style={{ minHeight: '100%', padding: '12px 20px', display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div style={{ height: 16, flexShrink: 0 }} />

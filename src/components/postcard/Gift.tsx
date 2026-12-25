@@ -58,7 +58,7 @@ function Lightbox({ photos, onClose }: { photos: { url: string }[]; onClose: () 
         </button>
       </div>
       <div style={{ position: 'relative', flex: '1 1 0', minHeight: 0, margin: '0 20px 28px', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
-        <Photos photos={photos} slot="transparent" ink="#FBF3E1" fit="contain" style={{ width: '100%', maxWidth: 1100, height: '100%', pointerEvents: 'auto' }} />
+        <Photos photos={photos} slot="transparent" ink="#FBF3E1" style={{ width: '100%', maxWidth: 1100, height: '100%', pointerEvents: 'auto' }} />
       </div>
     </div>,
     document.body,
@@ -68,7 +68,7 @@ function Lightbox({ photos, onClose }: { photos: { url: string }[]; onClose: () 
 function GiftPhoto({ photos, height, mat, slot, ink, pill, radius, onZoom }: { photos: { url: string }[]; height: number | null; mat: string; slot: string; ink: string; pill: string; radius: number; onZoom: () => void }) {
   return (
     <div style={{ position: 'relative', height: height ?? undefined, flex: height === null ? '1 1 0' : undefined, minHeight: 0, flexShrink: height === null ? undefined : 0, padding: 10, background: mat }}>
-      <Photos photos={photos} slot={slot} ink={ink} fit="contain" style={{ height: '100%', background: mat }} />
+      <Photos photos={photos} slot={slot} ink={ink} style={{ height: '100%', background: mat }} />
       <button type="button" onClick={onZoom} style={{ position: 'absolute', right: 8, bottom: 8, display: 'inline-flex', alignItems: 'center', gap: 4, height: 28, padding: '0 10px 0 8px', border: 'none', borderRadius: radius, background: ink, color: pill, fontSize: 12, lineHeight: '16px' }}>
         <SearchIcon size={14} />
         크게 보기

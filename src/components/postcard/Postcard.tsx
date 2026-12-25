@@ -13,10 +13,13 @@ import { Bok } from '@/themes/sheep-2027/Tile';
 import { FONT } from '@/themes/tokens';
 import type { Theme } from '@/types/mail';
 
+/** 가로세로 크기는 사진 자리의 높이를 정할 때 쓴다. 없으면 정해진 높이의 자리에 넣는다 */
+export type CardPhoto = { url: string; width?: number; height?: number };
+
 export type CardView = {
   title: string;
   letter: string;
-  photos: { url: string }[];
+  photos: CardPhoto[];
   song: { title: string; artist: string; storeUrl: string | null } | null;
 };
 
@@ -79,8 +82,11 @@ export function Disc({ theme, size, spinning, lift, style }: { theme: Theme; siz
   );
 }
 
-/** 사진 자리. 여러 장이면 왼쪽과 오른쪽 절반을 눌러 넘기고, 아래 점으로 몇 번째인지 알려 준다 */
-export function Photos({ photos, slot, ink, style, fit = 'cover' }: { photos: { url: string }[]; slot: string; ink: string; style?: CSSProperties; fit?: 'cover' | 'contain' }) {
+/**
+ * 사진 자리. 사진은 잘라 내지 않고 전체가 보이게 넣는다. 자리와 비율이 다르면 남는 쪽이 비고, 그 자리는 종이 색 그대로다.
+ * 여러 장이면 왼쪽과 오른쪽 절반을 눌러 넘기고, 아래 점으로 몇 번째인지 알려 준다.
+ */
+export function Photos({ photos, slot, ink, style }: { photos: { url: string }[]; slot: string; ink: string; style?: CSSProperties }) {
   const [at, setAt] = useState(0);
   const n = photos.length;
   const i = Math.min(at, Math.max(n - 1, 0));
@@ -88,11 +94,11 @@ export function Photos({ photos, slot, ink, style, fit = 'cover' }: { photos: { 
     return <div style={{ position: 'relative', overflow: 'hidden', background: slot, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, color: ink, ...style }}>사진</div>;
   }
   return (
-    <div role={n > 1 ? 'group' : undefined} aria-roledescription={n > 1 ? '슬라이드' : undefined} aria-label={n > 1 ? `사진 ${n}장 가운데 ${i + 1}번째` : undefined} style={{ position: 'relative', overflow: 'hidden', background: slot, ...style }}>
+    <div role={n > 1 ? 'group' : undefined} aria-roledescription={n > 1 ? '슬라이드' : undefined} aria-label={n > 1 ? `사진 ${n}장 가운데 ${i + 1}번째` : undefined} style={{ position: 'relative', overflow: 'hidden', ...style }}>
       <div className="track" style={{ display: 'flex', width: `${n * 100}%`, height: '100%', transform: `translateX(${(-i * 100) / n}%)` }}>
         {photos.map((p, k) => (
           // eslint-disable-next-line @next/next/no-img-element -- 사진은 저장소에서 바로 내려온다. 브라우저가 이미 줄여서 올린 파일이다.
-          <img key={p.url} src={p.url} alt="" draggable={false} decoding="async" fetchPriority={k === i ? 'high' : 'low'} style={{ width: `${100 / n}%`, height: '100%', flexShrink: 0, objectFit: fit }} />
+          <img key={p.url} src={p.url} alt="" draggable={false} decoding="async" fetchPriority={k === i ? 'high' : 'low'} style={{ width: `${100 / n}%`, height: '100%', flexShrink: 0, objectFit: 'contain' }} />
         ))}
       </div>
       {n > 1 && (
@@ -318,16 +324,38 @@ function Paper({ theme, style, inner, children }: { theme: Theme; style: CSSProp
   );
 }
 
+/** 세로 엽서에서 사진이 쓰는 너비. 종이 350px에서 여백과 테두리를 뺀 값이다 */
+const PHOTO_W: Record<Theme, number> = { christmas: 295, 'sheep-2027': 308 };
+/** 가장 낮은 무대에서 사진에 주던 높이. 사진 크기를 모를 때와 사진이 없을 때 쓴다 */
+const PHOTO_BASE: Record<Theme, number> = { christmas: 110, 'sheep-2027': 126 };
+
 /**
- * 폰과 아이패드의 엽서. 가로 350px, 세로 h(580~760)인 무대에 그린다. 바깥에서 화면에 맞게 배율을 건다.
- * 무대가 낮아지면 LP판이 덜 보이고 사진이 낮아져서 편지 자리가 남는다.
+ * 사진 자리의 높이. 너비를 꽉 채웠을 때 사진이 잘리지 않는 높이로 잡는다. 여러 장이면 가장 높은 사진에 맞춘다.
+ * 4:3 가로 사진의 높이를 상한으로 둔다. 그보다 세로로 긴 사진은 상한 안에서 전체가 보이게 줄어든다.
+ * 무대에 여유(extra)가 있으면 상한을 그만큼 올린다. 사진 크기를 모르면 null이다.
+ */
+function photoBox(theme: Theme, photos: CardPhoto[], extra = 0): number | null {
+  const w = PHOTO_W[theme];
+  const tall = photos.flatMap((p) => (p.width && p.height ? [(w * p.height) / p.width] : []));
+  if (tall.length === 0 || tall.length < photos.length) return null;
+  return Math.round(Math.max(80, Math.min(Math.max(...tall), (w * 3) / 4 + extra)));
+}
+
+/** 세로 엽서 무대의 가장 낮은 높이. 사진이 높으면 그만큼 무대도 높아지고, 폰에서 화면보다 길면 스크롤한다 */
+export function stageMinH(theme: Theme, photos: CardPhoto[]): number {
+  return 580 + Math.max(0, (photoBox(theme, photos) ?? 0) - PHOTO_BASE[theme]);
+}
+
+/**
+ * 폰과 아이패드의 엽서. 가로 350px, 세로 h(stageMinH~760)인 무대에 그린다. 바깥에서 화면에 맞게 배율을 건다.
+ * 무대에 여유가 있으면 LP판이 더 보이고, 사진의 높이 상한이 올라가고, 나머지는 편지 자리가 된다.
  */
 export function CardStage({ theme, card, headLeft, headRight, postmark, stamp, player, nav, h }: CardProps & { h: number }) {
   const s = SKIN[theme];
   const x = theme === 'christmas';
-  const short = 760 - h;
-  const top = Math.round((x ? 100 : 104) - short / 3);
-  const photoH = Math.max(110, Math.round((x ? 200 : 216) - short / 2));
+  const slack = Math.max(0, h - stageMinH(theme, card.photos));
+  const top = Math.round((x ? 40 : 44) + slack / 3);
+  const photoH = photoBox(theme, card.photos, slack / 2) ?? Math.round(PHOTO_BASE[theme] + slack / 2);
   return (
     <div style={{ position: 'relative', width: 350, height: h, fontFamily: x ? FONT.dodum : FONT.serif, fontSize: 16, lineHeight: 'normal', textAlign: 'left' }}>
       <Disc theme={theme} size={310} spinning={!!player?.playing} lift={22} style={{ left: 20, top: 0 }} />
