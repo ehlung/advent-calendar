@@ -3,8 +3,8 @@
 // 만들기 흐름. 1 형식과 기간, 2 테마, 3 링크 받기.
 // 캘린더는 링크를 먼저 받고 나중에 채운다. 엽서 한 장은 3단계에서 써서 저장해야 링크가 나온다.
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useState, useSyncExternalStore, type ReactNode } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createCalendarAction, createSingleAction } from '@/app/actions';
 import { CardEditor } from '@/components/editor/CardEditor';
 import { DraftCard } from '@/components/editor/Preview';
@@ -134,7 +134,21 @@ type Made = { editId: string; viewId: string; keepUntil: string };
 function Flow({ initialKind }: { initialKind: MailKind }) {
   const router = useRouter();
   const origin = useOrigin();
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  // 단계는 주소의 step으로 정하고, 넘어갈 때마다 브라우저 기록에 쌓는다.
+  // 그래야 폰에서 화면을 쓸어 뒤로 가면 만들기 화면을 떠나지 않고 앞 단계로 간다.
+  // reached는 이 화면에서 실제로 가 본 단계다. 새로 고쳐서 고른 것이 사라졌으면 1단계부터 다시 한다.
+  const params = useSearchParams();
+  const pathname = usePathname();
+  const [reached, setReached] = useState(1);
+  const wanted = Number(params.get('step'));
+  const step: 1 | 2 | 3 = (wanted === 2 || wanted === 3) && wanted <= reached ? wanted : 1;
+  const stale = wanted > reached;
+  useEffect(() => {
+    if (!stale) return;
+    const query = new URLSearchParams(window.location.search);
+    query.delete('step');
+    window.history.replaceState(null, '', `${pathname}?${query}`);
+  }, [stale, pathname]);
   const [kind, setKind] = useState<MailKind>(initialKind);
   const [theme, setTheme] = useState<Theme>('christmas');
   const [zone, setZone] = useState(() => {
@@ -162,7 +176,24 @@ function Flow({ initialKind }: { initialKind: MailKind }) {
             ? '시작일은 1년 안으로 정해 주세요.'
             : '';
 
-  const shell = (children: ReactNode) => <PaperPage>{children}</PaperPage>;
+  const go = (next: 2 | 3) => {
+    const query = new URLSearchParams(window.location.search);
+    query.set('kind', kind);
+    query.set('step', String(next));
+    window.history.pushState(null, '', `${pathname}?${query}`);
+    setReached((r) => Math.max(r, next));
+    window.scrollTo(0, 0);
+  };
+  const back = () => window.history.back();
+
+  // 엽서 쓰기 화면은 한 번 들어간 뒤로는 앞 단계로 돌아가도 그대로 둔다(가리기만 한다).
+  // 테마를 다시 고르고 와도 쓰던 글과 사진이 남아 있다.
+  const shell = (children: ReactNode, editor?: ReactNode) => (
+    <>
+      {children === null ? null : <PaperPage>{children}</PaperPage>}
+      <div hidden={children !== null}>{editor}</div>
+    </>
+  );
 
   // 3단계의 링크 화면
   if (made) {
@@ -216,6 +247,39 @@ function Flow({ initialKind }: { initialKind: MailKind }) {
     );
   }
 
+  // 엽서 한 장의 3단계: 써서 저장해야 링크가 나온다
+  const ui = UI[theme];
+  const editor = kind === 'single' && reached >= 3 ? (
+    <CardEditor
+      theme={theme}
+      mode="single"
+      editId={null}
+      initial={null}
+      defaultDate={today}
+      saveLabel="저장하고 링크 받기"
+      header={() => (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 44, flexShrink: 0 }}>
+          <button type="button" onClick={back} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, width: 80, height: 44, padding: 0, border: 'none', background: 'none', color: ui.ink, fontSize: 15 }}>
+            <BackIcon />
+            테마
+          </button>
+          <h1 style={{ margin: 0, fontSize: 16, lineHeight: '22px', fontWeight: 400 }}>엽서 쓰기</h1>
+          <span style={{ width: 80, textAlign: 'right', fontFamily: FONT.elite, fontSize: 13, letterSpacing: 1, color: ui.sub }}>3 / 3</span>
+        </div>
+      )}
+      preview={(draft) => <DraftCard theme={theme} draft={draft} date={draft.cardDate ?? today} />}
+      onSave={async (input) => {
+        const card = input as CardInput;
+        const result = await createSingleAction(theme, card);
+        if (result.ok) {
+          saveMine({ ...result.value, kind: 'single', theme, title: card.title.trim() });
+          setMade({ ...result.value, keepUntil: formatFull(addYears(today, 1)) });
+        }
+        return result;
+      }}
+    />
+  ) : null;
+
   if (step === 1) {
     return shell(
       <>
@@ -267,10 +331,11 @@ function Flow({ initialKind }: { initialKind: MailKind }) {
           </div>
         )}
         <div className="spacer" />
-        <button type="button" disabled={kind === 'calendar' && !!period} onClick={() => setStep(2)} style={{ ...primary(), ...(kind === 'calendar' && period ? disabled : null) }}>
+        <button type="button" disabled={kind === 'calendar' && !!period} onClick={() => go(2)} style={{ ...primary(), ...(kind === 'calendar' && period ? disabled : null) }}>
           다음
         </button>
       </>,
+      editor,
     );
   }
 
@@ -291,7 +356,7 @@ function Flow({ initialKind }: { initialKind: MailKind }) {
     const cal = kind === 'calendar';
     return shell(
       <>
-        <Topbar step={2} onBack={() => setStep(1)} />
+        <Topbar step={2} onBack={back} />
         <H1>테마를 골라요</H1>
         <div role="radiogroup" aria-label="테마" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <ThemeCard theme="christmas" kind={kind} on={theme === 'christmas'} onPick={() => setTheme('christmas')} name="크리스마스" desc={cal ? '우표 모양 칸, 눈 내리는 빨간 배경' : '빨간 봉투와 우표 모양 엽서'} />
@@ -309,46 +374,16 @@ function Flow({ initialKind }: { initialKind: MailKind }) {
             {busy ? '만드는 중' : '링크 만들기'}
           </button>
         ) : (
-          <button type="button" onClick={() => setStep(3)} style={primary()}>
+          <button type="button" onClick={() => go(3)} style={primary()}>
             다음
           </button>
         )}
       </>,
+      editor,
     );
   }
 
-  // 엽서 한 장의 3단계: 써서 저장해야 링크가 나온다
-  const ui = UI[theme];
-  return (
-    <CardEditor
-      theme={theme}
-      mode="single"
-      editId={null}
-      initial={null}
-      defaultDate={today}
-      saveLabel="저장하고 링크 받기"
-      header={(leave) => (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 44, flexShrink: 0 }}>
-          <button type="button" onClick={() => leave(() => setStep(2))} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, width: 80, height: 44, padding: 0, border: 'none', background: 'none', color: ui.ink, fontSize: 15 }}>
-            <BackIcon />
-            테마
-          </button>
-          <h1 style={{ margin: 0, fontSize: 16, lineHeight: '22px', fontWeight: 400 }}>엽서 쓰기</h1>
-          <span style={{ width: 80, textAlign: 'right', fontFamily: FONT.elite, fontSize: 13, letterSpacing: 1, color: ui.sub }}>3 / 3</span>
-        </div>
-      )}
-      preview={(draft) => <DraftCard theme={theme} draft={draft} date={draft.cardDate ?? today} />}
-      onSave={async (input) => {
-        const card = input as CardInput;
-        const result = await createSingleAction(theme, card);
-        if (result.ok) {
-          saveMine({ ...result.value, kind: 'single', theme, title: card.title.trim() });
-          setMade({ ...result.value, keepUntil: formatFull(addYears(today, 1)) });
-        }
-        return result;
-      }}
-    />
-  );
+  return shell(null, editor);
 }
 
 export function CreateFlow() {

@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Fit, PreviewOverlay } from '@/components/editor/Preview';
 import { SongSheet } from '@/components/editor/SongSheet';
 import { BackIcon, CloseIcon, PlusIcon } from '@/components/ui/icons';
+import { Dialog } from '@/components/ui/paper';
 import { Lines, PaperPage, disabled, fieldStyle, labelStyle, primary, secondary } from '@/components/ui/shell';
 import { CANNOT_OPEN, prepare, uploadDrafts, type DraftPhoto } from '@/lib/photos';
 import { LIMITS, clampChars, countChars } from '@/lib/text';
@@ -13,6 +14,10 @@ import { CARD_BG, FONT, UI } from '@/themes/tokens';
 import type { CardContent, CardInput, DateString, GiftContent, GiftInput, Result, Song, Theme } from '@/types/mail';
 
 export type EditorMode = 'day' | 'single' | 'gift';
+
+/** iOS의 브라우저인지. -webkit-touch-callout은 iOS의 WebKit만 안다 */
+const IOS = typeof CSS !== 'undefined' && CSS.supports('-webkit-touch-callout', 'none');
+const ASK_BUTTON = { display: 'flex', alignItems: 'center', justifyContent: 'center', height: 48, borderRadius: 24, fontSize: 15 } as const;
 
 export type Draft = { title: string; letter: string; photos: DraftPhoto[]; song: Song | null; cardDate: DateString | null };
 
@@ -64,9 +69,10 @@ export function CardEditor({ theme, mode, editId, initial, defaultDate, header, 
     setError('');
   };
 
-  // 저장하지 않은 내용이 있으면 창을 닫거나 새로 고칠 때 한 번 묻는다
+  // 저장하지 않은 내용이 있으면 창을 닫거나 새로 고칠 때 한 번 묻는다.
+  // iOS에서는 걸지 않는다. iOS Safari는 이 물음을 보여 주지 못한다.
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty || IOS) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
@@ -93,8 +99,12 @@ export function CardEditor({ theme, mode, editId, initial, defaultDate, header, 
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
+  // 저장하지 않고 나가려 하면 화면 안의 창으로 묻는다. 브라우저의 confirm은 쓰지 않는다.
+  // iOS Safari에서는 뒤로 가기를 한 번 하고 나면 confirm 창이 뜨지 않아서 단추가 눌리지 않는 것처럼 보인다.
+  const [leaving, setLeaving] = useState<(() => void) | null>(null);
   const leave = (go: () => void) => {
-    if (!dirty || window.confirm('저장하지 않은 내용이 있어요. 그래도 나갈까요?')) go();
+    if (dirty) setLeaving(() => go);
+    else go();
   };
 
   const addPhotos = async (files: FileList | null) => {
@@ -287,6 +297,28 @@ export function CardEditor({ theme, mode, editId, initial, defaultDate, header, 
         <PreviewOverlay theme={theme} onClose={closePreview}>
           {preview(draft)}
         </PreviewOverlay>
+      )}
+      {leaving && (
+        <Dialog ui={ui} label="저장하지 않고 나가기" alert onClose={() => setLeaving(null)}>
+          <h2 style={{ margin: '6px 0 0', ...ui.heading, color: ui.accent }}>저장하지 않고 나갈까요?</h2>
+          <p style={{ margin: '-4px 0 0', fontSize: 14, lineHeight: '22px' }}><Lines>지금 나가면 쓰던 내용이 사라져요.</Lines></p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10, marginTop: 4 }}>
+            <button type="button" onClick={() => setLeaving(null)} style={{ ...ASK_BUTTON, border: `1.5px solid ${ui.ink}`, background: 'none', color: ui.ink }}>
+              계속 쓰기
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const go = leaving;
+                setLeaving(null);
+                go();
+              }}
+              style={{ ...ASK_BUTTON, border: 'none', background: ui.ink, color: ui.paper }}
+            >
+              나가기
+            </button>
+          </div>
+        </Dialog>
       )}
     </PaperPage>
   );
