@@ -37,7 +37,7 @@ export function ViewSingle({ data }: { data: Data }) {
   );
 
   const root = { position: 'fixed', inset: 0, overflow: 'hidden', ...CARD_BG[theme], color: v.cardColor, fontFamily: v.cardFont } as const;
-  if (!win) return <div style={root} />;
+  if (!win) return <div data-tint={CARD_BG[theme].backgroundColor} style={root} />;
 
   const open = () => {
     if (stage !== 'closed') return;
@@ -100,7 +100,7 @@ export function ViewSingle({ data }: { data: Data }) {
   }
 
   return (
-    <div style={root}>
+    <div data-tint={CARD_BG[theme].backgroundColor} style={root}>
       {/* 컴퓨터 무대는 아래쪽 빈 여백이 화면 밖으로 조금 나가게 놓는다. 스크롤되지 않게 잘라 낸다. */}
       <div className={`cardlayer ${cls}`} style={{ position: 'absolute', inset: 0, overflowX: 'hidden', overflowY: device === 'desktop' ? 'hidden' : 'auto' }}>
         {cardLayer}

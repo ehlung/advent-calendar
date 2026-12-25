@@ -40,7 +40,7 @@ export function StageFrame({ theme, win, onClose, label, minH, desk, children }:
   if (device === 'phone') {
     const fit = fitStage(win.w - 40, win.h - 12 - 44 - 8 - 20, minH, 1.25);
     return (
-      <div role="dialog" aria-modal="true" aria-label={label} style={{ position: 'fixed', inset: 0, zIndex: 30, overflowX: 'hidden', overflowY: 'auto', ...CARD_BG[theme], color: v.cardColor, fontFamily: v.cardFont }}>
+      <div role="dialog" aria-modal="true" aria-label={label} data-tint={CARD_BG[theme].backgroundColor} style={{ position: 'fixed', inset: 0, zIndex: 30, overflowX: 'hidden', overflowY: 'auto', ...CARD_BG[theme], color: v.cardColor, fontFamily: v.cardFont }}>
         <div style={{ minHeight: '100%', padding: '12px 20px 20px', display: 'flex', flexDirection: 'column', gap: 8 }}>
           <button type="button" onClick={onClose} style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 4, height: 44, flexShrink: 0, padding: 0, border: 'none', background: 'none', color: 'inherit', fontFamily: FONT.dodum, fontSize: 15 }}>
             <BackIcon />

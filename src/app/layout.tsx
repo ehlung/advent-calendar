@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Bagel_Fat_One, Gowun_Batang, Gowun_Dodum, Great_Vibes, Noto_Serif_KR, Special_Elite } from 'next/font/google';
+import { PageTint } from '@/components/ui/PageTint';
 import { SteadyHeight } from '@/components/ui/SteadyHeight';
 import { HOME_IMAGE, SHARE_IMAGE_SIZE, SITE_LEAD, SITE_NAME, siteUrl } from '@/lib/share';
 import './globals.css';
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html lang="ko" className={fonts}>
       <body>
         <SteadyHeight />
+        <PageTint />
         {children}
       </body>
     </html>

@@ -99,7 +99,7 @@ export function ViewCalendar({ data }: { data: Data }) {
   const gift = params.get('gift') === '1' && data.gift.state === 'open' ? data.gift.content : null;
 
   return (
-    <div style={{ minHeight: 'var(--app-h, 100svh)', ...CALENDAR_BG[theme], fontFamily: v.font, fontSize: 15, lineHeight: '22px', color: v.color }}>
+    <div data-tint={CALENDAR_BG[theme].backgroundColor} style={{ minHeight: 'var(--app-h, 100svh)', ...CALENDAR_BG[theme], fontFamily: v.font, fontSize: 15, lineHeight: '22px', color: v.color }}>
       <div style={{ minHeight: 'var(--app-h, 100svh)', width: '100%', maxWidth: 1500, margin: '0 auto', padding: `24px ${pad}px ${desk ? 24 : 12}px`, display: 'flex', flexDirection: 'column', gap: 16 }}>
         {editHref && (
           <div style={{ height: 44, flexShrink: 0, marginTop: -20, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>

@@ -48,7 +48,7 @@ export function PreviewOverlay({ theme, onClose, children }: { theme: Theme; onC
   }, [onClose]);
   // 돌아가는 단추는 받는 사람 화면의 "캘린더로"와 같은 자리(왼쪽 위)에 둔다
   return (
-    <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label="받는 사람 화면 미리 보기" style={{ position: 'fixed', inset: 0, zIndex: 45, outline: 'none', ...CARD_BG[theme], color: VIEW[theme].cardColor, fontFamily: VIEW[theme].cardFont, display: 'flex', flexDirection: 'column', padding: '12px 20px 20px', gap: 8 }}>
+    <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label="받는 사람 화면 미리 보기" data-tint={CARD_BG[theme].backgroundColor} style={{ position: 'fixed', inset: 0, zIndex: 45, outline: 'none', ...CARD_BG[theme], color: VIEW[theme].cardColor, fontFamily: VIEW[theme].cardFont, display: 'flex', flexDirection: 'column', padding: '12px 20px 20px', gap: 8 }}>
       <button type="button" onClick={onClose} style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 4, height: 44, flexShrink: 0, padding: 0, border: 'none', background: 'none', color: 'inherit', fontFamily: FONT.dodum, fontSize: 15 }}>
         <BackIcon />
         쓰기로

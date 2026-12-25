@@ -7,7 +7,7 @@ const BASE = UI.christmas;
 /** 위에 줄무늬 띠가 있는 종이 바탕. 안쪽 배치는 globals.css의 paper-body가 정한다 */
 export function PaperPage({ ui = BASE, wide, home, children }: { ui?: Ui; wide?: boolean; home?: boolean; children: ReactNode }) {
   return (
-    <div style={{ position: 'relative', minHeight: 'var(--app-h, 100svh)', display: 'flex', flexDirection: 'column', background: ui.paper, fontFamily: FONT.dodum, fontSize: 15, lineHeight: '22px', color: ui.ink }}>
+    <div data-tint={ui.paper} style={{ position: 'relative', minHeight: 'var(--app-h, 100svh)', display: 'flex', flexDirection: 'column', background: ui.paper, fontFamily: FONT.dodum, fontSize: 15, lineHeight: '22px', color: ui.ink }}>
       <div style={{ height: 8, flexShrink: 0, background: ui.strip }} />
       <div className={`paper-body${wide ? ' wide' : ''}${home ? ' home' : ''}`}>{children}</div>
     </div>
